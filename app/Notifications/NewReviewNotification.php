@@ -24,20 +24,26 @@ class NewReviewNotification extends Notification implements ShouldQueue
     {
         $stars = str_repeat('⭐', $this->review->rating);
 
+        // ✅ ESCAPE all user-controlled data
+        $customerName = e($this->review->user->name);
+        $reviewTitle = e($this->review->title);
+        $reviewBody = e(\Illuminate\Support\Str::limit($this->review->body, 200));
+        $restaurantName = e($this->review->restaurant->name);
+
         $mail = (new MailMessage)
-            ->subject("New Review for {$this->review->restaurant->name}")
-            ->greeting("Hi {$notifiable->name}!")
-            ->line("You received a new review from **{$this->review->user->name}**.")
+            ->subject("New Review for {$restaurantName}")
+            ->greeting("Hi " . e($notifiable->name) . "!")
+            ->line("You received a new review from **{$customerName}**.")
             ->line('')
             ->line("Rating: {$stars} ({$this->review->rating}/5)");
 
         if ($this->review->title) {
-            $mail->line("Title: **{$this->review->title}**");
+            $mail->line("Title: **{$reviewTitle}**");
         }
 
         $mail->line('')
             ->line('Review:')
-            ->line('"' . \Illuminate\Support\Str::limit($this->review->body, 200) . '"')
+            ->line('"' . $reviewBody . '"')
             ->line('')
             ->action('View & Reply', route('restaurant.reviews.index'))
             ->line('You can reply to this review to show your appreciation or address concerns.')
@@ -49,8 +55,13 @@ class NewReviewNotification extends Notification implements ShouldQueue
     public function toArray(object $notifiable): array
     {
         $stars = str_repeat('⭐', $this->review->rating);
-        $title = "New review from {$this->review->user->name}";
-        $body = "{$stars} — " . \Illuminate\Support\Str::limit($this->review->body, 60);
+
+        // ✅ ESCAPE all user-controlled data
+        $customerName = e($this->review->user->name);
+        $reviewBody = e(\Illuminate\Support\Str::limit($this->review->body, 60));
+
+        $title = "New review from {$customerName}";
+        $body = "{$stars} — {$reviewBody}";
 
         // Broadcast real-time
         if ($notifiable->id) {
