@@ -83,12 +83,13 @@ class OrderController extends Controller
                 : null,
         ])->values();
 
-        $avgRating = Order::where('restaurant_id', $restaurant->id)
-            ->whereNotNull('restaurant_rating')
-            ->avg('restaurant_rating');
+        // Kunin ang rating mula sa reviews table (pareho sa Reviews page)
+        $avgRating = \App\Models\Review::where('restaurant_id', $restaurant->id)
+            ->published()
+            ->avg('rating');
 
-        $totalRatings = Order::where('restaurant_id', $restaurant->id)
-            ->whereNotNull('restaurant_rating')
+        $totalRatings = \App\Models\Review::where('restaurant_id', $restaurant->id)
+            ->published()
             ->count();
 
         $pendingCount = Order::where('restaurant_id', $restaurant->id)
@@ -571,9 +572,9 @@ class OrderController extends Controller
             ->where('status', 'delivered')
             ->count();
 
-        $avgRating = Order::where('restaurant_id', $restaurant->id)
-            ->whereNotNull('restaurant_rating')
-            ->avg('restaurant_rating');
+        $avgRating = \App\Models\Review::where('restaurant_id', $restaurant->id)
+            ->published()
+            ->avg('rating');
 
         $stats = [
             'total_sales' => $totalSales,
@@ -615,9 +616,9 @@ class OrderController extends Controller
         $totalOrders = (clone $query)->count();
         $avgOrderValue = $totalOrders > 0 ? $totalSales / $totalOrders : 0.0;
 
-        $avgRating = Order::where('restaurant_id', $restaurant->id)
-            ->whereNotNull('restaurant_rating')
-            ->avg('restaurant_rating');
+        $avgRating = \App\Models\Review::where('restaurant_id', $restaurant->id)
+            ->published()
+            ->avg('rating');
 
         $stats = [
             'total_sales' => $totalSales,

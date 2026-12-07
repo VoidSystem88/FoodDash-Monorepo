@@ -11,13 +11,16 @@ class RestaurantController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Restaurant::where('is_open', true)->withCount('menuItems');
+        // I-load LAHAT ng restaurants, pero i-sort: open muna, closed pagkatapos
+        $query = Restaurant::withCount('menuItems')
+            ->orderByDesc('is_open')  // Open first
+            ->orderBy('name');        // Then alphabetical
 
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('address', 'like', "%{$search}%");
+                ->orWhere('address', 'like', "%{$search}%");
             });
         }
 
@@ -42,10 +45,11 @@ class RestaurantController extends Controller
             'rating_count' => (int) $r->rating_count,
             'menu_items_count' => (int) $r->menu_items_count,
             'is_favorited' => $favIds->has($r->id),
+            'is_open_now' => $r->isOpenNow(),       // <--- IDINAGDAG
+            'status_label' => $r->status_label,     // <--- IDINAGDAG
         ]);
 
-        $cuisines = Restaurant::where('is_open', true)
-            ->whereNotNull('cuisine')
+        $cuisines = Restaurant::whereNotNull('cuisine')
             ->distinct()
             ->orderBy('cuisine')
             ->pluck('cuisine')
