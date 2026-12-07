@@ -281,24 +281,24 @@ class AccountController extends Controller
     }
 
             public function approve(User $user)
-    {
-        $user->update(['status' => 'approved']);
+            {
+                $user->update(['status' => 'approved']);
 
-        // Send approval email notification
-        try {
-            $user->notify(new AccountApprovedNotification(
-                role: $user->role,
-                restaurantName: $user->restaurant?->name,
-            ));
-        } catch (\Throwable $e) {
-            \Log::error('Failed to send approval email', [
-                'user_id' => $user->id,
-                'error' => $e->getMessage(),
-            ]);
-        }
+                // Send approval email notification
+                try {
+                    $user->notify(new AccountApprovedNotification(
+                        role: $user->role,
+                        // restaurantName: $user->restaurant?->name, <--- TANGGALIN ITO
+                    ));
+                } catch (\Throwable $e) {
+                    \Log::error('Failed to send approval email', [
+                        'user_id' => $user->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
 
-        return back()->with('success', "{$user->name} has been approved. An email has been sent.");
-    }
+                return back()->with('success', "{$user->name} has been approved. An email has been sent.");
+            }
     public function disable(User $user)
     {
         if ($user->role === 'admin') {

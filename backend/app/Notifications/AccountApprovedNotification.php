@@ -13,6 +13,7 @@ class AccountApprovedNotification extends Notification implements ShouldQueue
 
     public function __construct(
         public string $role,
+        public ?string $restaurantName = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -40,6 +41,11 @@ class AccountApprovedNotification extends Notification implements ShouldQueue
 
         // Role-specific messages
         if ($this->role === 'restaurant') {
+            // Personalized message kung may restaurantName
+            if ($this->restaurantName) {
+                $mail->line('')->line("Your restaurant **{$this->restaurantName}** is now live on FoodDash!");
+            }
+            
             $mail->line('')
                 ->line('**As a Restaurant Owner, you can now:**')
                 ->line('• Add and manage your menu items')
