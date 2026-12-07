@@ -174,3 +174,8 @@ select {
     -ms-user-select: text;
     user-select: text;
 }
+/* Pinapayagan lamang ang vertical scrolling, pinipigilan ang pag-zoom gamit ang dalawang daliri */
+html, body {
+    touch-action: pan-y;
+    overscroll-behavior: none; /* Pinipigilan ang bounce effect na nag-trigger ng zoom */
+}

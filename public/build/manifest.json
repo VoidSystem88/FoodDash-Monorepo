@@ -1,0 +1,32 @@
+{
+  "_bootstrap-0uIlg91d.js": {
+    "file": "assets/bootstrap-0uIlg91d.js",
+    "name": "bootstrap"
+  },
+  "src/css/app.css": {
+    "file": "assets/app-DPoS_FGL.css",
+    "src": "src/css/app.css",
+    "isEntry": true
+  },
+  "src/js/app.js": {
+    "file": "assets/app-CMt2__7g.js",
+    "name": "app",
+    "src": "src/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_bootstrap-0uIlg91d.js"
+    ]
+  },
+  "src/js/react.jsx": {
+    "file": "assets/react-GjXRt3XT.js",
+    "name": "react",
+    "src": "src/js/react.jsx",
+    "isEntry": true,
+    "imports": [
+      "_bootstrap-0uIlg91d.js"
+    ],
+    "css": [
+      "assets/app-DPoS_FGL.css"
+    ]
+  }
+}
