@@ -19,9 +19,6 @@ function messagesSnapshotKey(list) {
     return list.map((m) => `${m.id}:${m.status}:${m.read_at || ''}`).join('|');
 }
 
-/**
- * Sync order chat via Echo with automatic visibility-aware polling fallback.
- */
 export function useOrderChatSync({
     orderId,
     userId,
@@ -34,6 +31,7 @@ export function useOrderChatSync({
     canPoll = true,
 }) {
     const lastSnapshotRef = useRef('');
+    const typingClearRef = useRef(null); // ⬅️ IDINAGDAG
 
     const markAsRead = useCallback(async () => {
         try {
@@ -109,7 +107,23 @@ export function useOrderChatSync({
                 })
                 .listen('.user.typing', (e) => {
                     if (e.user_id === userId) return;
-                    setTypingName(e.is_typing ? e.user_name : '');
+
+                    // Clear existing timeout
+                    if (typingClearRef.current) {
+                        clearTimeout(typingClearRef.current);
+                        typingClearRef.current = null;
+                    }
+
+                    if (e.is_typing) {
+                        setTypingName(e.user_name);
+                        // Safety net: auto-clear after 4 seconds
+                        typingClearRef.current = setTimeout(() => {
+                            setTypingName('');
+                            typingClearRef.current = null;
+                        }, 4000);
+                    } else {
+                        setTypingName('');
+                    }
                 })
                 .listen('.messages.read', (e) => {
                     if (e.reader_id === userId) return;
@@ -124,6 +138,10 @@ export function useOrderChatSync({
         }
 
         return () => {
+            if (typingClearRef.current) {
+                clearTimeout(typingClearRef.current);
+                typingClearRef.current = null;
+            }
             if (window.Echo) {
                 window.Echo.leave(`order.${orderId}.chat`);
             }

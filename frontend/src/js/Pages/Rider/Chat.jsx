@@ -60,10 +60,14 @@ export default function Chat({ currentOrder }) {
 
     const handleInput = (val) => {
         setNewMessage(val);
-        if (!isTypingSentRef.current && val.trim()) {
+
+        // Send typing=true every keystroke kung may laman
+        if (val.trim()) {
             sendTyping(true);
             isTypingSentRef.current = true;
         }
+
+        // Reset typing=false after 2 seconds of inactivity
         clearTimeout(typingTimeoutRef.current);
         typingTimeoutRef.current = setTimeout(() => {
             if (isTypingSentRef.current) {
