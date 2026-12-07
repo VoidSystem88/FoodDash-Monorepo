@@ -20,7 +20,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">    <title>{{ config('app.name', 'FoodDash') }}</title>
 
     {{-- PWA --}}
-    <link rel="manifest" href="/manifest.json">
+    <link rel="manifest" href="/build/manifest.webmanifest">
     <meta name="theme-color" content="#ff6b35">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
