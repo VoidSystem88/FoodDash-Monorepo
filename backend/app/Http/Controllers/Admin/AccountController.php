@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Notifications\AccountApprovedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Review;
 
 class AccountController extends Controller
 {
@@ -309,26 +310,90 @@ class AccountController extends Controller
     }
 
     public function destroy(User $user)
-    {
-        if ($user->role === 'admin') {
-            return back()->with('error', 'Cannot delete an admin account.');
-        }
+{
+    if ($user->role === 'admin') {
+        return back()->with('error', 'Cannot delete an admin account.');
+    }
 
-        $hasActiveOrders = $user->orders()
-            ->whereNotIn('status', ['delivered', 'cancelled', 'rejected', 'no_rider'])
-            ->exists();
-
-        if ($hasActiveOrders) {
-            return back()->with('error', "Cannot delete {$user->name} — may active order(s).");
-        }
-
-        DB::transaction(function () use ($user) {
-            if ($user->restaurant) {
-                $user->restaurant->menuItems()->delete();
+    // Check for active orders (as customer OR as rider)
+    $hasActiveOrders = \App\Models\Order::where(function ($query) use ($user) {
+            $query->where('customer_id', $user->id)
+                  ->whereNotIn('status', ['delivered', 'cancelled', 'rejected', 'no_rider']);
+        })
+        ->orWhere(function ($query) use ($user) {
+            // Kung rider, i-check din ang orders via rider relationship
+            if ($user->role === 'rider' && $user->rider) {
+                $query->where('rider_id', $user->rider->id)
+                      ->whereNotIn('status', ['delivered', 'cancelled', 'rejected', 'no_rider']);
+            } else {
+                $query->whereRaw('1 = 0'); // Force false kung hindi rider
             }
+        })
+        ->exists();
+
+    if ($hasActiveOrders) {
+        return back()->with('error', "Cannot delete {$user->name} — may active order(s).");
+    }
+
+    try {
+        DB::transaction(function () use ($user) {
+            // 1. Delete related records (foreign key dependencies)
+            
+            // Delete reviews (customer_id)
+            \App\Models\Review::where('customer_id', $user->id)->delete();
+            
+            // Delete chat messages (sender_id)
+            if (class_exists(\App\Models\ChatMessage::class)) {
+                \App\Models\ChatMessage::where('sender_id', $user->id)->delete();
+            }
+            
+            // Delete notifications
+            $user->notifications()->delete();
+            
+            // Delete personal access tokens (Sanctum)
+            $user->tokens()->delete();
+            
+            // 2. Handle rider-specific data
+            if ($user->role === 'rider' && $user->rider) {
+                // Delete rider's orders that are delivered/cancelled (historical)
+                \App\Models\Order::where('rider_id', $user->rider->id)->delete();
+                // Or kung gusto mong i-keep for records:
+                // \App\Models\Order::where('rider_id', $user->rider->id)
+                //     ->update(['rider_id' => null]);
+                
+                // Delete rider record
+                $user->rider->delete();
+            }
+            
+            // 3. Handle restaurant-specific data
+            if ($user->role === 'restaurant' && $user->restaurant) {
+                // Delete menu items
+                $user->restaurant->menuItems()->delete();
+                
+                // Delete restaurant's orders (historical)
+                \App\Models\Order::where('restaurant_id', $user->restaurant->id)->delete();
+                
+                // Delete restaurant record
+                $user->restaurant->delete();
+            }
+            
+            // 4. Delete customer's orders (historical)
+            if ($user->role === 'customer') {
+                \App\Models\Order::where('customer_id', $user->id)->delete();
+            }
+            
+            // 5. Finally, delete the user
             $user->delete();
         });
 
         return back()->with('success', "{$user->name} has been deleted permanently.");
+        
+    } catch (\Throwable $e) {
+        \Log::error('Failed to delete user', [
+            'user_id' => $user->id,
+            'error' => $e->getMessage(),
+        ]);
+        return back()->with('error', "Failed to delete {$user->name}: " . $e->getMessage());
     }
+}
 }
