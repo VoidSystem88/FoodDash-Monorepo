@@ -27,18 +27,43 @@ export default function AppLayout({ title, children }) {
     // ==========================================
     // PWA FIX: Disable long-press context menu
     // ==========================================
+        // ==========================================
+    // PWA FIX: Disable zoom & long-press
+    // ==========================================
     useEffect(() => {
+        // 1. Harangin ang context menu (long press)
         const handleContextMenu = (e) => {
-            // Haharangin lang kung ang pinindot ay image, button, o link
             if (e.target.closest('img') || e.target.closest('button') || e.target.closest('a')) {
                 e.preventDefault();
             }
         };
 
-        // Ang { passive: false } ay SAPILITANG kailangan para gumana ang preventDefault sa mobile
+        // 2. Harangin ang multi-touch (pinch to zoom)
+        const handleTouchStart = (e) => {
+            if (e.touches.length > 1) {
+                e.preventDefault(); // Pipigilan ang 2-finger zoom
+            }
+        };
+
+        // 3. Harangin ang double-tap (kadalasan nag-trigger ng zoom)
+        let lastTouchEnd = 0;
+        const handleTouchEnd = (e) => {
+            const now = new Date().getTime();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault(); // Pipigilan ang double-tap zoom
+            }
+            lastTouchEnd = now;
+        };
+
         document.addEventListener('contextmenu', handleContextMenu, { passive: false });
+        document.addEventListener('touchstart', handleTouchStart, { passive: false });
+        document.addEventListener('touchend', handleTouchEnd, { passive: false });
         
-        return () => document.removeEventListener('contextmenu', handleContextMenu);
+        return () => {
+            document.removeEventListener('contextmenu', handleContextMenu);
+            document.removeEventListener('touchstart', handleTouchStart);
+            document.removeEventListener('touchend', handleTouchEnd);
+        };
     }, []);
 
     useEffect(() => {

@@ -168,3 +168,21 @@ img, button, a {
     user-select: none;
     /* Huwag lagyan ng touch-action: none para hindi mawala ang scroll */
 }
+/* =========================================
+   ZOOM DISABLE FIX
+   ========================================= */
+
+/* 1. Pigilan ang double-tap zoom at pinch zoom */
+html, body {
+    touch-action: pan-x pan-y; /* Pinapayagan ang scroll, pero hindi ang zoom */
+}
+
+/* 2. iOS Auto-Zoom Fix: Gawing 16px ang font ng inputs sa mobile 
+   Para hindi mag-zoom ang iOS kapag kinlick ang input field */
+@media screen and (max-width: 768px) {
+    input,
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
