@@ -71,12 +71,12 @@ export default function AppLayout({ title, children }) {
     }, [unreadNotificationsCount]);
 
     // Theme sync
+        // Theme sync
     useEffect(() => {
-        if (!user) {
-            localStorage.setItem('theme', 'light');
-            document.documentElement.classList.remove('dark');
-            return;
-        }
+        
+        if (!user) return;
+
+        // Kapag may user na, basahin ang naka-save na theme
         const stored = localStorage.getItem('theme');
         if (
             stored === 'dark' ||
