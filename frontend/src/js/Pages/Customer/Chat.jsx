@@ -30,7 +30,18 @@ export default function Chat({ currentOrder }) {
             }
         });
     }, []);
+    // Auto-resize textarea
+    const textareaRef = useRef(null);
+    const adjustTextareaHeight = useCallback(() => {
+        const el = textareaRef.current;
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+    }, []);
 
+    useEffect(() => {
+        adjustTextareaHeight();
+    }, [newMessage, adjustTextareaHeight]);
     useOrderChatSync({
         orderId: currentOrder.id,
         userId: user.id,
@@ -256,13 +267,21 @@ export default function Chat({ currentOrder }) {
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
                                     </button>
-                                    <input
-                                        type="text"
+                                    <textarea
+                                        ref={textareaRef}
                                         value={newMessage}
                                         onChange={(e) => handleInput(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' && !e.shiftKey) {
+                                                e.preventDefault();
+                                                sendMessage(e);
+                                            }
+                                        }}
                                         placeholder="Type a message..."
                                         maxLength={1000}
-                                        className="flex-1 border border-gray-300 dark:border-dark-600 dark:bg-dark-850 dark:text-neutral-100 rounded-full px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                                        rows={1}
+                                        className="flex-1 border border-gray-300 dark:border-dark-600 dark:bg-dark-850 dark:text-neutral-100 rounded-2xl px-4 py-2 text-sm resize-none max-h-32 overflow-y-auto"
+                                        style={{ minHeight: '2.5rem' }}
                                     />
                                     <button
                                         type="submit"

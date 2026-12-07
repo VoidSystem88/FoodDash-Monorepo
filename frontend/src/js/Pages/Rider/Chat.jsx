@@ -208,8 +208,8 @@ export default function Chat({ currentOrder }) {
                                 {lastMessage.status === 'sent'
                                     ? 'Sending...'
                                     : lastMessage.status === 'seen'
-                                      ? '✓✓ Seen'
-                                      : '✓ Delivered'}
+                                      ? 'Seen'
+                                      : 'Delivered'}
                             </div>
                         )}
                     </div>
