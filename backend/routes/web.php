@@ -7,7 +7,6 @@ use App\Http\Controllers\Rider\OrderController as RiderOrderController;
 use App\Http\Controllers\Rider\AvailabilityController;
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\ConfigController;
-use App\Http\Controllers\ChatController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
@@ -68,12 +67,11 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::delete('/chat/clear-all', [CustomerChatController::class, 'clearChats'])->name('customer.chat.clear-all');
     Route::get('/chat/{order}', [CustomerChatController::class, 'show'])->name('customer.chat.show');
 
-    // ⭐ CHAT — Order-specific (AJAX)
-    Route::get('/orders/{order}/chat', [ChatController::class, 'index'])->name('customer.chat.index');
-    Route::post('/orders/{order}/chat', [ChatController::class, 'store'])->name('customer.chat.store');
-    Route::get('/orders/{order}/chat/unread', [ChatController::class, 'unread'])->name('customer.chat.unread');
-    Route::post('/orders/{order}/chat/typing', [ChatController::class, 'typing'])->name('customer.chat.typing');
-    Route::post('/orders/{order}/chat/mark-read', [ChatController::class, 'markRead'])->name('customer.chat.mark-read');
+    // ⭐ CHAT — Order-specific (AJAX) — CUSTOMER controller
+    Route::get('/orders/{order}/chat', [CustomerChatController::class, 'messages'])->name('customer.chat.index');
+    Route::post('/orders/{order}/chat', [CustomerChatController::class, 'send'])->name('customer.chat.store');
+    Route::post('/orders/{order}/chat/typing', [CustomerChatController::class, 'typing'])->name('customer.chat.typing');
+    Route::post('/orders/{order}/chat/mark-read', [CustomerChatController::class, 'markRead'])->name('customer.chat.mark-read');
 
     // ⭐ REVIEWS — Customer
     Route::post('/orders/{order}/review', [ReviewController::class, 'store'])->name('customer.reviews.store');
@@ -137,7 +135,6 @@ Route::middleware(['auth', 'role:restaurant'])->prefix('restaurant')->group(func
     Route::patch('/menu-items/{menuItem}/toggle', [MenuItemController::class, 'toggleAvailability'])->name('menu-items.toggle');
 });
 
-
 // ============================================
 // AI CHAT — Customer only
 // ============================================
@@ -147,6 +144,7 @@ Route::middleware(['auth', 'role:customer'])->prefix('ai')->group(function () {
     Route::get('/status', [\App\Http\Controllers\Restaurant\AiAssistantController::class, 'status'])
         ->name('ai.status');
 });
+
 // ============================================
 // RIDER ROUTES
 // ============================================
@@ -166,12 +164,11 @@ Route::middleware(['auth', 'role:rider'])->prefix('rider')->group(function () {
     Route::delete('/chat/clear-all', [AvailabilityController::class, 'clearChats'])->name('rider.chat.clear-all');
     Route::get('/chat/{order}', [AvailabilityController::class, 'chat'])->name('rider.chat.show');
 
-    // ⭐ CHAT — Order-specific (AJAX)
-    Route::get('/orders/{order}/chat', [ChatController::class, 'index'])->name('rider.chat.index');
-    Route::post('/orders/{order}/chat', [ChatController::class, 'store'])->name('rider.chat.store');
-    Route::get('/orders/{order}/chat/unread', [ChatController::class, 'unread'])->name('rider.chat.unread');
-    Route::post('/orders/{order}/chat/typing', [ChatController::class, 'typing'])->name('rider.chat.typing');
-    Route::post('/orders/{order}/chat/mark-read', [ChatController::class, 'markRead'])->name('rider.chat.mark-read');
+    // ⭐ CHAT — Order-specific (AJAX) — RIDER controller
+    Route::get('/orders/{order}/chat', [\App\Http\Controllers\Rider\ChatController::class, 'messages'])->name('rider.chat.index');
+    Route::post('/orders/{order}/chat', [\App\Http\Controllers\Rider\ChatController::class, 'send'])->name('rider.chat.store');
+    Route::post('/orders/{order}/chat/typing', [\App\Http\Controllers\Rider\ChatController::class, 'typing'])->name('rider.chat.typing');
+    Route::post('/orders/{order}/chat/mark-read', [\App\Http\Controllers\Rider\ChatController::class, 'markRead'])->name('rider.chat.mark-read');
 
     // Order actions
     Route::post('/orders/{order}/accept', [RiderOrderController::class, 'accept'])->name('rider.orders.accept');
@@ -186,16 +183,17 @@ Route::middleware(['auth', 'role:rider'])->prefix('rider')->group(function () {
 // ============================================
 // ADMIN ROUTES
 // ============================================
-    Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
-    //  Admin Profile (own profile, hindi customer profile)
+    // Admin Profile
     Route::get('/profile', [AdminProfileController::class, 'index'])->name('admin.profile.index');
     Route::patch('/profile', [AdminProfileController::class, 'update'])->name('admin.profile.update');
     Route::patch('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('admin.profile.password');
     Route::get('/profile/avatar', [AdminProfileController::class, 'avatar'])->name('admin.profile.avatar');
     Route::post('/profile/avatar', [AdminProfileController::class, 'updateAvatar'])->name('admin.profile.avatar.update');
     Route::delete('/profile/avatar', [AdminProfileController::class, 'removeAvatar'])->name('admin.profile.avatar.remove');
-        //  Light/Dark logo routes
+
+    // Light/Dark logo routes
     Route::post('/config/light-logo', [ConfigController::class, 'uploadLightLogo'])
         ->name('admin.config.light-logo.upload');
     Route::delete('/config/light-logo', [ConfigController::class, 'removeLightLogo'])
@@ -208,6 +206,7 @@ Route::middleware(['auth', 'role:rider'])->prefix('rider')->group(function () {
         ->name('admin.config.dark-logo.upload');
     Route::delete('/config/dark-logo', [ConfigController::class, 'removeDarkLogo'])
         ->name('admin.config.dark-logo.remove');
+
     Route::get('/orders/{order}', [AccountController::class, 'showOrder'])->name('admin.orders.show');
     Route::get('/dashboard', [AccountController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/accounts', [AccountController::class, 'accounts'])->name('admin.accounts');
@@ -228,10 +227,9 @@ Route::middleware(['auth', 'role:rider'])->prefix('rider')->group(function () {
     Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('admin.reviews.destroy');
 
     // Settings
-    // Settings
-Route::get('/settings', fn() => view('admin.settings', [
-    'config' => \App\Models\SystemConfig::current(),
-]))->name('admin.settings');
+    Route::get('/settings', fn() => view('admin.settings', [
+        'config' => \App\Models\SystemConfig::current(),
+    ]))->name('admin.settings');
     Route::post('/config', [ConfigController::class, 'update'])->name('admin.config.update');
     Route::post('/config/logo', [ConfigController::class, 'uploadLogo'])->name('admin.config.logo.upload');
     Route::delete('/config/logo', [ConfigController::class, 'removeLogo'])->name('admin.config.logo.remove');
@@ -245,6 +243,7 @@ Route::get('/settings', fn() => view('admin.settings', [
     Route::post('/config/auth-right-logo', [ConfigController::class, 'uploadAuthRightLogo'])->name('admin.config.auth-right-logo.upload');
     Route::delete('/config/auth-right-logo', [ConfigController::class, 'removeAuthRightLogo'])->name('admin.config.auth-right-logo.remove');
     Route::post('/config/auth-text', [ConfigController::class, 'updateAuthShowcaseText'])->name('admin.config.auth-text.update');
+
     // ⭐ AI Icon Customizer
     Route::post('/config/ai-icon', [ConfigController::class, 'uploadAiIcon'])
         ->name('admin.config.ai-icon.upload');
