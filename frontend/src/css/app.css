@@ -179,3 +179,10 @@ html, body {
     touch-action: pan-y;
     overscroll-behavior: none; /* Pinipigilan ang bounce effect na nag-trigger ng zoom */
 }
+/* Disable long-press menu for images and buttons */
+img, button {
+  -webkit-touch-callout: none; /* Disable iOS long-press popup */
+  -webkit-user-select: none;   /* Disable iOS long-press selection */
+  user-select: none;           /* Disable Android long-press selection */
+  touch-action: none;          /* Prevent default touch behavior from triggering menu */
+}
