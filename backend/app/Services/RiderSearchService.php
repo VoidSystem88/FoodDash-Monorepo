@@ -181,7 +181,7 @@ class RiderSearchService
             return;
         }
 
-        $timeout = 300;
+        $timeout = 30;
         $now = now();
         $offerRows = $eligible->map(function ($rider) use ($order, $restLat, $restLng, $timeout, $now) {
             $d = $this->distanceKm($restLat, $restLng, (float) $rider->latitude, (float) $rider->longitude);
@@ -212,7 +212,7 @@ class RiderSearchService
      */
     protected function offerToRiders(Order $order, $riders, int $radiusKm): bool
     {
-        $timeout = 50; // 50 seconds per batch
+        $timeout = 30; // 50 seconds per batch
         $now = now();
 
         // Filter out riders who already have an offer for this order
