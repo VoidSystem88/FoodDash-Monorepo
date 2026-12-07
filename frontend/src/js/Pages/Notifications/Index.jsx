@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import AppLayout from '../../Layouts/AppLayout';
 import NotificationIcon from '../../Components/NotificationIcon';
 
@@ -6,17 +6,22 @@ export default function Index({ notifications = [] }) {
     const hasUnread = notifications.some((n) => !n.read);
 
     const handleNotificationClick = (n) => {
-        // Kung may custom URL galing sa notification (tulad ng review anchor)
+        // Kung may custom URL galing sa notification
         if (n.url) {
-            // Mark as read (background) tapos redirect agad sa url
+            // Mark as read muna (pero huwag hintayin ang redirect from backend)
             router.post(`/notifications/${n.id}/read`, {}, {
                 preserveScroll: true,
+                preserveState: true,
                 onSuccess: () => {
+                    // Manual na redirect para ma-preserve ang #hash
+                    router.visit(n.url);
+                },
+                onError: () => {
                     router.visit(n.url);
                 }
             });
         } else {
-            // Default fallback
+            // Fallback
             router.visit(`/notifications/${n.id}/read`);
         }
     };

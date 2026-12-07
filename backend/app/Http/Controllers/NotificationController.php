@@ -49,6 +49,7 @@ class NotificationController extends Controller
                 'id' => $n->id,
                 'title' => $n->data['title'] ?? 'Notification',
                 'body' => $n->data['body'] ?? '',
+                'url' => $n->data['url'] ?? null,  // <--- IDINAGDAG
                 'icon' => $n->data['icon'] ?? '🔔',
                 'read' => !is_null($n->read_at),
                 'created_at' => $n->created_at?->diffForHumans(),
@@ -67,7 +68,7 @@ class NotificationController extends Controller
 
         $url = $notification->data['url'] ?? route('dashboard');
 
-        return redirect($url);
+        return redirect()->to($url);
     }
 
     /**

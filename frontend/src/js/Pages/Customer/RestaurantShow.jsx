@@ -11,7 +11,13 @@ export default function RestaurantShow({ restaurant, menuItems = [], reviews = [
 
     const deliveryFee = Number(branding.defaultDeliveryFee || 0);
 
-    const [activeTab, setActiveTab] = useState('menu');
+    const [activeTab, setActiveTab] = useState(() => {
+    // Kung may #review-<id> sa URL, awtomatikong buksan ang Reviews tab
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#review-')) {
+        return 'reviews';
+    }
+    return 'menu';
+});
     const [viewMode, setViewMode] = useState(() => {
         const saved = localStorage.getItem(MENU_VIEW_KEY);
         return saved === 'list' || saved === 'grid' ? saved : 'grid';
@@ -63,7 +69,19 @@ export default function RestaurantShow({ restaurant, menuItems = [], reviews = [
         const params = new URLSearchParams(window.location.search);
         const quickAddId = Number(params.get('quick_add'));
         const autoOpen = params.get('auto_open') === '1';
-
+        // Scroll sa review kung may hash
+        if (window.location.hash.startsWith('#review-')) {
+            const reviewId = window.location.hash.replace('#review-', '');
+            setTimeout(() => {
+                const el = document.getElementById(`review-${reviewId}`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    // Optional: i-highlight
+                    el.classList.add('ring-2', 'ring-orange-400', 'rounded-xl');
+                    setTimeout(() => el.classList.remove('ring-2', 'ring-orange-400', 'rounded-xl'), 3000);
+                }
+            }, 500);
+        }
         if (quickAddId && menuItems.some((m) => m.id === quickAddId)) {
             setCart((prev) => ({ ...prev, [quickAddId]: (prev[quickAddId] || 0) + 1 }));
             if (autoOpen) {
@@ -867,7 +885,11 @@ export default function RestaurantShow({ restaurant, menuItems = [], reviews = [
                         ) : (
                             <div className="divide-y divide-gray-100 dark:divide-dark-700 space-y-4">
                                 {reviewList.map((rev) => (
-                                    <div key={rev.id} className="pt-4 first:pt-0 space-y-2">
+                                    <div 
+                                        key={rev.id} 
+                                        id={`review-${rev.id}`} 
+                                        className="pt-4 first:pt-0 space-y-2 transition-all duration-500"
+                                    >
                                         <div className="flex items-center justify-between">
                                             <div>
                                                 <div className="flex items-center gap-2">
