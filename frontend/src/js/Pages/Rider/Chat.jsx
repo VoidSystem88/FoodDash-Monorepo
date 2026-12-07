@@ -192,7 +192,7 @@ export default function Chat({ currentOrder }) {
                                         )}
                                         <div className={`flex flex-col max-w-[75%] ${mine ? 'items-end' : 'items-start'} mb-1`}>
                                             <div
-                                                className={`px-3 py-2 rounded-2xl shadow-sm text-sm whitespace-pre-wrap break-words ${
+                                                className={`px-3 py-2 rounded-2xl shadow-sm text-sm whitespace-pre-wrap break-all ${
                                                     mine
                                                         ? 'bg-orange-600 text-white rounded-br-none'
                                                         : 'bg-white dark:bg-dark-800 text-gray-900 dark:text-neutral-100 border border-gray-200 dark:border-dark-700 rounded-bl-none'

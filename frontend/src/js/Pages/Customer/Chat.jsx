@@ -74,10 +74,14 @@ export default function Chat({ currentOrder }) {
 
     const handleInput = (val) => {
         setNewMessage(val);
-        if (!isTypingSentRef.current && val.trim()) {
+
+        // Send typing=true every keystroke kung may laman
+        if (val.trim()) {
             sendTyping(true);
             isTypingSentRef.current = true;
         }
+
+        // Reset typing=false after 2 seconds of inactivity
         clearTimeout(typingTimeoutRef.current);
         typingTimeoutRef.current = setTimeout(() => {
             if (isTypingSentRef.current) {
@@ -202,7 +206,7 @@ export default function Chat({ currentOrder }) {
                                     >
                                         <div className={`flex flex-col max-w-[75%] ${mine ? 'items-end' : 'items-start'}`}>
                                             <div
-                                                className={`px-3 py-2 rounded-2xl shadow-sm text-sm break-words whitespace-pre-wrap ${
+                                                className={`px-3 py-2 rounded-2xl shadow-sm text-sm break-all whitespace-pre-wrap ${
                                                     mine
                                                         ? 'bg-orange-600 text-white rounded-br-none'
                                                         : 'bg-white dark:bg-dark-800 text-gray-900 dark:text-neutral-100 border border-gray-200 dark:border-dark-700 rounded-bl-none'
