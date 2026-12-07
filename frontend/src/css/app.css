@@ -65,21 +65,13 @@
 }
 
 @keyframes modalBackdropIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 @keyframes modalBackdropOut {
-    from {
-        opacity: 1;
-    }
-    to {
-        opacity: 0;
-    }
+    from { opacity: 1; }
+    to { opacity: 0; }
 }
 
 @keyframes modalCardIn {
@@ -123,25 +115,11 @@
     }
 }
 
-.animate-modal-backdrop-in {
-    animation: modalBackdropIn 0.22s ease-out both;
-}
-
-.animate-modal-backdrop-out {
-    animation: modalBackdropOut 0.18s ease-in both;
-}
-
-.animate-modal-card-in {
-    animation: modalCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-modal-card-out {
-    animation: modalCardOut 0.18s ease-in both;
-}
-
-.animate-logout-icon {
-    animation: logoutIconPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
-}
+.animate-modal-backdrop-in { animation: modalBackdropIn 0.22s ease-out both; }
+.animate-modal-backdrop-out { animation: modalBackdropOut 0.18s ease-in both; }
+.animate-modal-card-in { animation: modalCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-modal-card-out { animation: modalCardOut 0.18s ease-in both; }
+.animate-logout-icon { animation: logoutIconPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both; }
 
 @media (prefers-reduced-motion: reduce) {
     .animate-auth-right,
@@ -156,8 +134,16 @@
         animation: none !important;
     }
 }
-/* Disable text selection for PWA feel */
-body {
+
+/* =========================================
+   PWA & MOBILE FIXES
+   ========================================= */
+
+/* 1. Pinipigilan ang bounce effect at zoom sa buong app */
+html, body {
+    touch-action: pan-y;
+    overscroll-behavior: none;
+    /* Pinipigilan ang text selection sa buong app para maging native app feel */
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
@@ -165,7 +151,7 @@ body {
     -webkit-touch-callout: none;
 }
 
-/* Allow selection on input fields, textareas, and reviews (kung kailangan) */
+/* 2. I-allow ang text selection sa mga input fields (para maka-type at maka-copy/paste) */
 input,
 textarea,
 select {
@@ -173,16 +159,12 @@ select {
     -moz-user-select: text;
     -ms-user-select: text;
     user-select: text;
+    -webkit-touch-callout: default;
 }
-/* Pinapayagan lamang ang vertical scrolling, pinipigilan ang pag-zoom gamit ang dalawang daliri */
-html, body {
-    touch-action: pan-y;
-    overscroll-behavior: none; /* Pinipigilan ang bounce effect na nag-trigger ng zoom */
-}
-/* Disable long-press menu for images and buttons */
-img, button {
-  -webkit-touch-callout: none; /* Disable iOS long-press popup */
-  -webkit-user-select: none;   /* Disable iOS long-press selection */
-  user-select: none;           /* Disable Android long-press selection */
-  touch-action: none;          /* Prevent default touch behavior from triggering menu */
+
+/* 3. I-disable ang long-press menu sa mga images, buttons, at links */
+img, button, a {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 }

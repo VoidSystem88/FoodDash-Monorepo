@@ -24,6 +24,21 @@ export default function AppLayout({ title, children }) {
     const prevUnreadRef = useRef(null);
     const seenSlideOfferIdsRef = useRef(null);
 
+    // ==========================================
+    // PWA FIX: Disable long-press context menu
+    // ==========================================
+    useEffect(() => {
+        const handleContextMenu = (e) => {
+            // Haharangin lang kung ang pinindot ay image, button, o link
+            if (e.target.closest('img') || e.target.closest('button') || e.target.closest('a')) {
+                e.preventDefault();
+            }
+        };
+
+        document.addEventListener('contextmenu', handleContextMenu);
+        return () => document.removeEventListener('contextmenu', handleContextMenu);
+    }, []);
+
     useEffect(() => {
         setUnreadNotifs(unreadNotificationsCount);
     }, [unreadNotificationsCount]);
