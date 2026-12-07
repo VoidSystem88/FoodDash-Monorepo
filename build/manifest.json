@@ -4,7 +4,7 @@
     "name": "bootstrap"
   },
   "src/css/app.css": {
-    "file": "assets/app-DvOu5tlx.css",
+    "file": "assets/app-DscaGK1b.css",
     "src": "src/css/app.css",
     "isEntry": true
   },
@@ -18,7 +18,7 @@
     ]
   },
   "src/js/react.jsx": {
-    "file": "assets/react-CNhw8LeA.js",
+    "file": "assets/react-KwddnVrl.js",
     "name": "react",
     "src": "src/js/react.jsx",
     "isEntry": true,
@@ -26,7 +26,7 @@
       "_bootstrap-0uIlg91d.js"
     ],
     "css": [
-      "assets/app-DvOu5tlx.css"
+      "assets/app-DscaGK1b.css"
     ]
   }
 }
