@@ -25,32 +25,26 @@ export default function AppLayout({ title, children }) {
     const seenSlideOfferIdsRef = useRef(null);
 
     // ==========================================
-    // PWA FIX: Disable long-press context menu
-    // ==========================================
-        // ==========================================
     // PWA FIX: Disable zoom & long-press
     // ==========================================
     useEffect(() => {
-        // 1. Harangin ang context menu (long press)
         const handleContextMenu = (e) => {
             if (e.target.closest('img') || e.target.closest('button') || e.target.closest('a')) {
                 e.preventDefault();
             }
         };
 
-        // 2. Harangin ang multi-touch (pinch to zoom)
         const handleTouchStart = (e) => {
             if (e.touches.length > 1) {
-                e.preventDefault(); // Pipigilan ang 2-finger zoom
+                e.preventDefault();
             }
         };
 
-        // 3. Harangin ang double-tap (kadalasan nag-trigger ng zoom)
         let lastTouchEnd = 0;
         const handleTouchEnd = (e) => {
             const now = new Date().getTime();
             if (now - lastTouchEnd <= 300) {
-                e.preventDefault(); // Pipigilan ang double-tap zoom
+                e.preventDefault();
             }
             lastTouchEnd = now;
         };
@@ -70,13 +64,14 @@ export default function AppLayout({ title, children }) {
         setUnreadNotifs(unreadNotificationsCount);
     }, [unreadNotificationsCount]);
 
-    // Theme sync
-        // Theme sync
+    // ==========================================
+    // THEME SYNC (FIXED)
+    // ==========================================
     useEffect(() => {
-        
+        // Kung guest, hayaan lang ang Blade file na mag-handle ng light mode
         if (!user) return;
 
-        // Kapag may user na, basahin ang naka-save na theme
+        // Kung may user, basahin ang naka-save na theme
         const stored = localStorage.getItem('theme');
         if (
             stored === 'dark' ||
