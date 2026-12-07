@@ -23,6 +23,8 @@ class ReviewRepliedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $restaurantName = $this->reply->review->restaurant->name;
+        $reviewUrl = route('customer.restaurants.show', $this->reply->review->restaurant_id) 
+            . '#review-' . $this->reply->review_id;
 
         return (new MailMessage)
             ->subject("{$restaurantName} replied to your review")
@@ -32,9 +34,9 @@ class ReviewRepliedNotification extends Notification implements ShouldQueue
             ->line('Their reply:')
             ->line('"' . $this->reply->body . '"')
             ->line('')
-            ->action('View Reply', route('customer.restaurants.show', $this->reply->review->restaurant_id) . '#review-' . $this->reply->review_id)
+            ->action('View Reply', $reviewUrl)
             ->line('Thank you for your feedback!')
-            ->salutation('— The FoodDash Team');
+            ->salutation('— The DashBite Team');  // <--- pinalitan
     }
 
     public function toArray(object $notifiable): array
@@ -42,15 +44,16 @@ class ReviewRepliedNotification extends Notification implements ShouldQueue
         $restaurantName = $this->reply->review->restaurant->name;
         $title = "{$restaurantName} replied to your review";
         $body = \Illuminate\Support\Str::limit($this->reply->body, 60);
+        $reviewUrl = route('customer.restaurants.show', $this->reply->review->restaurant_id) 
+            . '#review-' . $this->reply->review_id;
 
-        // Broadcast real-time
         if ($notifiable->id) {
             broadcast(new NotificationSent(
                 userId: $notifiable->id,
                 id: (string) \Illuminate\Support\Str::uuid(),
                 title: $title,
                 body: $body,
-                url: route('customer.restaurants.show', $this->reply->review->restaurant_id) . '#review-' . $this->reply->review_id,
+                url: $reviewUrl,
                 icon: 'chat',
                 createdAt: now()->toIso8601String(),
             ));
@@ -59,7 +62,7 @@ class ReviewRepliedNotification extends Notification implements ShouldQueue
         return [
             'title' => $title,
             'body' => $body,
-            'url' => route('customer.restaurants.show', $this->reply->review->restaurant_id) . '#review-' . $this->reply->review_id,
+            'url' => $reviewUrl,
             'icon' => 'chat',
             'review_id' => $this->reply->review_id,
             'reply_id' => $this->reply->id,
