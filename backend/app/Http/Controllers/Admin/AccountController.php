@@ -315,18 +315,17 @@ class AccountController extends Controller
         return back()->with('error', 'Cannot delete an admin account.');
     }
 
-    // Check for active orders (as customer OR as rider)
+    // Check for active orders
     $hasActiveOrders = \App\Models\Order::where(function ($query) use ($user) {
             $query->where('customer_id', $user->id)
                   ->whereNotIn('status', ['delivered', 'cancelled', 'rejected', 'no_rider']);
         })
         ->orWhere(function ($query) use ($user) {
-            // Kung rider, i-check din ang orders via rider relationship
             if ($user->role === 'rider' && $user->rider) {
                 $query->where('rider_id', $user->rider->id)
                       ->whereNotIn('status', ['delivered', 'cancelled', 'rejected', 'no_rider']);
             } else {
-                $query->whereRaw('1 = 0'); // Force false kung hindi rider
+                $query->whereRaw('1 = 0');
             }
         })
         ->exists();
@@ -337,13 +336,20 @@ class AccountController extends Controller
 
     try {
         DB::transaction(function () use ($user) {
-            // 1. Delete related records (foreign key dependencies)
+            // 1. I-check kung anong column ang gamit sa reviews table
+            $reviewColumn = \Illuminate\Support\Facades\Schema::hasColumn('reviews', 'customer_id') 
+                ? 'customer_id' 
+                : (\Illuminate\Support\Facades\Schema::hasColumn('reviews', 'user_id') ? 'user_id' : null);
             
-            // Delete reviews (customer_id)
-            \App\Models\Review::where('customer_id', $user->id)->delete();
+            if ($reviewColumn) {
+                // Force delete para hindi mag-trigger ng soft delete update (kung ayaw mo ng soft delete)
+                // O kung gusto mo ng soft delete, palitan ng ->delete()
+                \App\Models\Review::where($reviewColumn, $user->id)->forceDelete();
+            }
             
-            // Delete chat messages (sender_id)
+            // Delete chat messages (kung meron)
             if (class_exists(\App\Models\ChatMessage::class)) {
+                // Check din kung anong column (sender_id, user_id, etc.)
                 \App\Models\ChatMessage::where('sender_id', $user->id)->delete();
             }
             
@@ -355,29 +361,18 @@ class AccountController extends Controller
             
             // 2. Handle rider-specific data
             if ($user->role === 'rider' && $user->rider) {
-                // Delete rider's orders that are delivered/cancelled (historical)
                 \App\Models\Order::where('rider_id', $user->rider->id)->delete();
-                // Or kung gusto mong i-keep for records:
-                // \App\Models\Order::where('rider_id', $user->rider->id)
-                //     ->update(['rider_id' => null]);
-                
-                // Delete rider record
                 $user->rider->delete();
             }
             
             // 3. Handle restaurant-specific data
             if ($user->role === 'restaurant' && $user->restaurant) {
-                // Delete menu items
                 $user->restaurant->menuItems()->delete();
-                
-                // Delete restaurant's orders (historical)
                 \App\Models\Order::where('restaurant_id', $user->restaurant->id)->delete();
-                
-                // Delete restaurant record
                 $user->restaurant->delete();
             }
             
-            // 4. Delete customer's orders (historical)
+            // 4. Delete customer's orders
             if ($user->role === 'customer') {
                 \App\Models\Order::where('customer_id', $user->id)->delete();
             }
