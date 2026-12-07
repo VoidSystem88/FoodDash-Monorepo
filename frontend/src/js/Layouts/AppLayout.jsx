@@ -35,7 +35,9 @@ export default function AppLayout({ title, children }) {
             }
         };
 
-        document.addEventListener('contextmenu', handleContextMenu);
+        // Ang { passive: false } ay SAPILITANG kailangan para gumana ang preventDefault sa mobile
+        document.addEventListener('contextmenu', handleContextMenu, { passive: false });
+        
         return () => document.removeEventListener('contextmenu', handleContextMenu);
     }, []);
 

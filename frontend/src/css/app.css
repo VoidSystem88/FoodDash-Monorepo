@@ -136,14 +136,13 @@
 }
 
 /* =========================================
-   PWA & MOBILE FIXES
+   PWA & MOBILE FIXES (REVISED)
    ========================================= */
 
-/* 1. Pinipigilan ang bounce effect at zoom sa buong app */
+/* 1. Payagan ang normal na scroll at pull-to-refresh.
+   Inalis ang overscroll-behavior: none at touch-action: pan-y
+   para bumalik ang pull-to-refresh. */
 html, body {
-    touch-action: pan-y;
-    overscroll-behavior: none;
-    /* Pinipigilan ang text selection sa buong app para maging native app feel */
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
@@ -151,7 +150,7 @@ html, body {
     -webkit-touch-callout: none;
 }
 
-/* 2. I-allow ang text selection sa mga input fields (para maka-type at maka-copy/paste) */
+/* 2. I-allow ang text selection sa mga input fields */
 input,
 textarea,
 select {
@@ -162,9 +161,10 @@ select {
     -webkit-touch-callout: default;
 }
 
-/* 3. I-disable ang long-press menu sa mga images, buttons, at links */
+/* 3. I-disable ang long-press menu sa images, buttons, links */
 img, button, a {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
+    /* Huwag lagyan ng touch-action: none para hindi mawala ang scroll */
 }
