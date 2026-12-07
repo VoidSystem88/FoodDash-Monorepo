@@ -20,6 +20,7 @@ export default function Chat({ currentOrder }) {
     const scrollRef = useRef(null);
     const typingTimeoutRef = useRef(null);
     const isTypingSentRef = useRef(false);
+    const textareaRef = useRef(null); // ⬅️ Idinagdag
 
     const canSend = ['rider_assigned', 'picked_up', 'out_for_delivery'].includes(currentOrder.status);
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
@@ -31,6 +32,20 @@ export default function Chat({ currentOrder }) {
             }
         });
     }, []);
+
+    // ⬇️ AUTO-RESIZE LOGIC
+    const adjustTextareaHeight = useCallback(() => {
+        const el = textareaRef.current;
+        if (!el) return;
+        el.style.height = 'auto';
+        const newHeight = Math.min(el.scrollHeight, 128);
+        el.style.height = newHeight + 'px';
+        el.style.overflowY = el.scrollHeight > 128 ? 'auto' : 'hidden';
+    }, []);
+
+    useEffect(() => {
+        adjustTextareaHeight();
+    }, [newMessage, adjustTextareaHeight]);
 
     useOrderChatSync({
         orderId: currentOrder.id,
@@ -61,13 +76,11 @@ export default function Chat({ currentOrder }) {
     const handleInput = (val) => {
         setNewMessage(val);
 
-        // Send typing=true every keystroke kung may laman
         if (val.trim()) {
             sendTyping(true);
             isTypingSentRef.current = true;
         }
 
-        // Reset typing=false after 2 seconds of inactivity
         clearTimeout(typingTimeoutRef.current);
         typingTimeoutRef.current = setTimeout(() => {
             if (isTypingSentRef.current) {
@@ -158,7 +171,8 @@ export default function Chat({ currentOrder }) {
                         </span>
                     </div>
 
-                    <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-2 bg-gray-50 dark:bg-dark-850">
+                    {/* ⬇️ Ayos na spacing dito (px-4 pt-4 pb-2 space-y-3) */}
+                    <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-2 space-y-3 bg-gray-50 dark:bg-dark-850">
                         {loading ? (
                             <p className="text-center text-sm text-gray-500 py-4">Loading messages...</p>
                         ) : messages.length === 0 ? (
@@ -176,7 +190,7 @@ export default function Chat({ currentOrder }) {
                                                 {msg.sender_initials || '?'}
                                             </div>
                                         )}
-                                        <div className={`flex flex-col max-w-[75%] ${mine ? 'items-end' : 'items-start'}`}>
+                                        <div className={`flex flex-col max-w-[75%] ${mine ? 'items-end' : 'items-start'} mb-1`}>
                                             <div
                                                 className={`px-3 py-2 rounded-2xl shadow-sm text-sm whitespace-pre-wrap break-words ${
                                                     mine
@@ -186,7 +200,7 @@ export default function Chat({ currentOrder }) {
                                             >
                                                 {msg.body}
                                             </div>
-                                            <span className="text-[10px] text-gray-400 mt-0.5 px-1">
+                                            <span className="text-[10px] text-gray-400 mt-1 px-1 leading-tight">
                                                 {msg.created_at_human}
                                             </span>
                                         </div>
@@ -203,8 +217,9 @@ export default function Chat({ currentOrder }) {
                             </div>
                         )}
 
+                        {/* ⬇️ Ayos na spacing dito (mt-1 mb-2) */}
                         {!typingName && lastMessageIsMine && (
-                            <div className="flex justify-end pr-1 text-[10px] text-gray-400">
+                            <div className="flex justify-end pr-1 mt-1 mb-2 text-[10px] text-gray-400">
                                 {lastMessage.status === 'sent'
                                     ? 'Sending...'
                                     : lastMessage.status === 'seen'
@@ -231,29 +246,37 @@ export default function Chat({ currentOrder }) {
                                         ))}
                                     </div>
                                 )}
-                                <form onSubmit={sendMessage} className="p-3 flex gap-2 items-center">
+                                <form onSubmit={sendMessage} className="p-3 flex gap-2 items-end">
                                     <button
                                         type="button"
                                         onClick={() => setShowEmojiPicker((v) => !v)}
-                                        className="w-10 h-10 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-dark-850"
+                                        className="w-10 h-10 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-dark-850 flex-shrink-0"
                                         title="Emojis"
                                     >
                                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
                                     </button>
-                                    <input
-                                        type="text"
+                                    {/* ⬇️ TEXTAREA NA ITO */}
+                                    <textarea
+                                        ref={textareaRef}
                                         value={newMessage}
                                         onChange={(e) => handleInput(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' && !e.shiftKey) {
+                                                e.preventDefault();
+                                                sendMessage(e);
+                                            }
+                                        }}
                                         placeholder="Type a message..."
                                         maxLength={1000}
-                                        className="flex-1 border border-gray-300 dark:border-dark-600 dark:bg-dark-850 dark:text-neutral-100 rounded-full px-4 py-2 text-sm"
+                                        rows={1}
+                                        className="flex-1 border border-gray-300 dark:border-dark-600 dark:bg-dark-850 dark:text-neutral-100 rounded-2xl px-4 py-2 text-sm resize-none max-h-32 min-h-[2.5rem]"
                                     />
                                     <button
                                         type="submit"
                                         disabled={!newMessage.trim() || sending}
-                                        className="bg-orange-600 text-white w-10 h-10 rounded-full flex items-center justify-center disabled:opacity-40"
+                                        className="bg-orange-600 text-white w-11 h-11 rounded-full flex items-center justify-center disabled:opacity-40 flex-shrink-0"
                                         aria-label="Send"
                                     >
                                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
