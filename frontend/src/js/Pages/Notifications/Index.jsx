@@ -5,6 +5,22 @@ import NotificationIcon from '../../Components/NotificationIcon';
 export default function Index({ notifications = [] }) {
     const hasUnread = notifications.some((n) => !n.read);
 
+    const handleNotificationClick = (n) => {
+        // Kung may custom URL galing sa notification (tulad ng review anchor)
+        if (n.url) {
+            // Mark as read (background) tapos redirect agad sa url
+            router.post(`/notifications/${n.id}/read`, {}, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    router.visit(n.url);
+                }
+            });
+        } else {
+            // Default fallback
+            router.visit(`/notifications/${n.id}/read`);
+        }
+    };
+
     return (
         <AppLayout title="Notifications">
             <div className="max-w-3xl mx-auto">
@@ -40,10 +56,10 @@ export default function Index({ notifications = [] }) {
                 ) : (
                     <div className="bg-white dark:bg-dark-800 rounded-lg border border-gray-200 dark:border-dark-700 divide-y divide-gray-100 dark:divide-gray-800">
                         {notifications.map((n) => (
-                            <Link
+                            <div
                                 key={n.id}
-                                href={`/notifications/${n.id}/read`}
-                                className={`flex gap-4 p-4 hover:bg-gray-50 dark:hover:bg-dark-850 transition ${
+                                onClick={() => handleNotificationClick(n)}
+                                className={`cursor-pointer flex gap-4 p-4 hover:bg-gray-50 dark:hover:bg-dark-850 transition ${
                                     n.read ? '' : 'bg-orange-50 dark:bg-orange-950/30'
                                 }`}
                             >
@@ -60,7 +76,7 @@ export default function Index({ notifications = [] }) {
                                     <p className="text-sm text-gray-600 dark:text-neutral-400 mt-0.5">{n.body}</p>
                                     <p className="text-xs text-gray-400 dark:text-neutral-500 mt-1">{n.created_at}</p>
                                 </div>
-                            </Link>
+                            </div>
                         ))}
                     </div>
                 )}

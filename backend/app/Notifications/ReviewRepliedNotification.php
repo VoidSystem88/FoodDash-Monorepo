@@ -32,7 +32,7 @@ class ReviewRepliedNotification extends Notification implements ShouldQueue
             ->line('Their reply:')
             ->line('"' . $this->reply->body . '"')
             ->line('')
-            ->action('View Reply', route('customer.orders.show', $this->reply->review->order_id))
+            ->action('View Reply', route('customer.restaurants.show', $this->reply->review->restaurant_id) . '#review-' . $this->reply->review_id)
             ->line('Thank you for your feedback!')
             ->salutation('— The FoodDash Team');
     }
@@ -50,7 +50,7 @@ class ReviewRepliedNotification extends Notification implements ShouldQueue
                 id: (string) \Illuminate\Support\Str::uuid(),
                 title: $title,
                 body: $body,
-                url: route('customer.orders.show', $this->reply->review->order_id),
+                url: route('customer.restaurants.show', $this->reply->review->restaurant_id) . '#review-' . $this->reply->review_id,
                 icon: 'chat',
                 createdAt: now()->toIso8601String(),
             ));
@@ -59,7 +59,7 @@ class ReviewRepliedNotification extends Notification implements ShouldQueue
         return [
             'title' => $title,
             'body' => $body,
-            'url' => route('customer.orders.show', $this->reply->review->order_id),
+            'url' => route('customer.restaurants.show', $this->reply->review->restaurant_id) . '#review-' . $this->reply->review_id,
             'icon' => 'chat',
             'review_id' => $this->reply->review_id,
             'reply_id' => $this->reply->id,
