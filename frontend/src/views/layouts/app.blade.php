@@ -2,19 +2,23 @@
 <html lang="en">
 <head>
     {{-- DARK MODE - Inline script para hindi mag-flash bago mag-load --}}
-    <script>
+        <script>
     (function() {
-    // ⭐ Guest users → FORCE LIGHT MODE
-    @guest
-        localStorage.setItem('theme', 'light');
-        document.documentElement.classList.remove('dark');
-    @else
-        const stored = localStorage.getItem('theme');
-        if (stored === 'dark' || (stored === 'system' || !stored) && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.documentElement.classList.add('dark');
-        }
-    @endguest
-})();
+        // Kunin ang naka-save na theme
+        const storedTheme = localStorage.getItem('theme');
+        
+        @guest
+            // Guest users: Force light mode, PERO HUWAG BURAHIN ang naka-save na theme
+            document.documentElement.classList.remove('dark');
+        @else
+            // Logged in users: I-apply ang naka-save na theme
+            if (storedTheme === 'dark' || ((storedTheme === 'system' || !storedTheme) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        @endguest
+    })();
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1207,8 +1211,8 @@
         document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('form[action*="logout"]').forEach(form => {
                 form.addEventListener('submit', function() {
-                    localStorage.removeItem('theme');
-                    document.documentElement.classList.remove('dark');
+                    // Tinanggal ang localStorage.removeItem('theme') para maalala ang theme pagbalik
+                    document.documentElement.classList.remove('dark'); // I-force sa light habang naglo-log out
                 });
             });
         });
