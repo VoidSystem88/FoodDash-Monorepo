@@ -1,0 +1,158 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] { display: none !important; }
+
+@keyframes authSlideFromRight {
+    from {
+        opacity: 0;
+        transform: translate3d(28px, 6px, 0) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes authSlideFromLeft {
+    from {
+        opacity: 0;
+        transform: translate3d(-28px, 6px, 0) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes authFadeUp {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes authRevealDown {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -10px, 0) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.animate-auth-right {
+    animation: authSlideFromRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-auth-left {
+    animation: authSlideFromLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-auth-up {
+    animation: authFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-auth-reveal {
+    animation: authRevealDown 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes modalBackdropIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalBackdropOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes modalCardIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.92);
+    }
+    70% {
+        opacity: 1;
+        transform: translate3d(0, -2px, 0) scale(1.015);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes modalCardOut {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.94);
+    }
+}
+
+@keyframes logoutIconPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.6) rotate(-12deg);
+    }
+    65% {
+        opacity: 1;
+        transform: scale(1.1) rotate(4deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+.animate-modal-backdrop-in {
+    animation: modalBackdropIn 0.22s ease-out both;
+}
+
+.animate-modal-backdrop-out {
+    animation: modalBackdropOut 0.18s ease-in both;
+}
+
+.animate-modal-card-in {
+    animation: modalCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-card-out {
+    animation: modalCardOut 0.18s ease-in both;
+}
+
+.animate-logout-icon {
+    animation: logoutIconPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-auth-right,
+    .animate-auth-left,
+    .animate-auth-up,
+    .animate-auth-reveal,
+    .animate-modal-backdrop-in,
+    .animate-modal-backdrop-out,
+    .animate-modal-card-in,
+    .animate-modal-card-out,
+    .animate-logout-icon {
+        animation: none !important;
+    }
+}

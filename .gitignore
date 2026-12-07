@@ -1,0 +1,38 @@
+# Dependencies
+/backend/vendor/
+/frontend/node_modules/
+
+# Environment & Secrets
+.env
+.env.*
+!/backend/.env.example
+/backend/.env
+/backend/.env.backup
+/backend/.env.production
+/backend/auth.json
+/backend/storage/*.key
+
+# Build & Runtime Artifacts
+/backend/public/build/
+/backend/public/hot
+/backend/public/storage
+/backend/storage/pail
+/backend/database/*.sqlite*
+/.vite/
+/frontend/.vite/
+*.log
+.phpunit.result.cache
+/backend/.phpunit.cache
+/backend/.phpactor.json
+
+# Backups & OS/IDE Files
+.backup/
+.DS_Store
+Thumbs.db
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+Homestead.json
+Homestead.yaml
