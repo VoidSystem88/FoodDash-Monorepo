@@ -304,4 +304,8 @@ Route::get('/dashboard', function () {
     };
 })->middleware('auth')->name('dashboard');
 
+Route::get('/offline', function () {
+    return Inertia\Inertia::render('Offline');
+})->name('offline');
+
 require __DIR__.'/auth.php';
