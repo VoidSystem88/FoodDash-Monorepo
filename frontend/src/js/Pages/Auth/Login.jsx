@@ -47,7 +47,7 @@ export default function Login() {
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
                             required
-                            placeholder="you@example.com"
+                            placeholder="youracc@gmail.com"
                             className="w-full border border-gray-300 rounded-xl pl-10 sm:pl-11 pr-4 py-2 sm:py-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition placeholder-gray-400"
                         />
                     </div>
