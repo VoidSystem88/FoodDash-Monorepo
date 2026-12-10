@@ -308,4 +308,11 @@ Route::get('/offline', function () {
     return Inertia\Inertia::render('Offline');
 })->name('offline');
 
+Route::post('/user/theme', function (Illuminate\Http\Request $request) {
+    $request->validate(['theme' => 'required|in:light,dark']);
+    if ($request->user()) {
+        $request->user()->update(['theme' => $request->theme]);
+    }
+    return response()->json(['success' => true]);
+})->middleware('auth');
 require __DIR__.'/auth.php';

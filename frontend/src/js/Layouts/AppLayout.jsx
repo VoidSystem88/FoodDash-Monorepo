@@ -25,6 +25,40 @@ export default function AppLayout({ title, children }) {
     const seenSlideOfferIdsRef = useRef(null);
 
     // ==========================================
+    // THEME STATE & TOGGLE (DATABASE SYNC)
+    // ==========================================
+    const [isDark, setIsDark] = useState(false);
+
+    useEffect(() => {
+        // Basahin ang state ng html class na inilagay ng Blade
+        if (typeof document !== 'undefined') {
+            setIsDark(document.documentElement.classList.contains('dark'));
+        }
+    }, []);
+
+    const toggleTheme = () => {
+        const newTheme = isDark ? 'light' : 'dark';
+        
+        // 1. Apply agad sa UI
+        setIsDark(!isDark);
+        if (!isDark) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        // 2. I-save sa Database
+        fetch('/user/theme', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({ theme: newTheme })
+        }).catch(() => {});
+    };
+
+    // ==========================================
     // PWA FIX: Disable zoom & long-press
     // ==========================================
     useEffect(() => {
@@ -63,25 +97,6 @@ export default function AppLayout({ title, children }) {
     useEffect(() => {
         setUnreadNotifs(unreadNotificationsCount);
     }, [unreadNotificationsCount]);
-
-    // ==========================================
-    // THEME SYNC (FIXED)
-    // ==========================================
-    useEffect(() => {
-        // Kung guest, hayaan lang ang Blade file na mag-handle ng light mode
-        if (!user) return;
-
-        // Kung may user, basahin ang naka-save na theme
-        const stored = localStorage.getItem('theme');
-        if (
-            stored === 'dark' ||
-            ((stored === 'system' || !stored) && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        ) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    }, [user]);
 
     // Offer countdown ticker for Rider slide-down notifications
     useEffect(() => {
@@ -531,6 +546,23 @@ export default function AppLayout({ title, children }) {
                         {/* RIGHT CONTROLS */}
                         {user ? (
                             <div className="flex items-center gap-2">
+                                {/* THEME TOGGLE BUTTON (SUN/MOON) */}
+                                <button
+                                    onClick={toggleTheme}
+                                    className="p-2 text-gray-600 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-orange-500 transition rounded-full hover:bg-gray-100 dark:hover:bg-dark-850"
+                                    aria-label="Toggle Dark Mode"
+                                >
+                                    {isDark ? (
+                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                                        </svg>
+                                    ) : (
+                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                                        </svg>
+                                    )}
+                                </button>
+
                                 {/* NOTIFICATION BELL */}
                                 <div className="relative" ref={notifRef}>
                                     <button
