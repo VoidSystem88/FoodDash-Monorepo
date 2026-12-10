@@ -309,7 +309,7 @@ Route::get('/offline', function () {
 })->name('offline');
 
 Route::post('/user/theme', function (Illuminate\Http\Request $request) {
-    $request->validate(['theme' => 'required|in:light,dark']);
+    $request->validate(['theme' => 'required|in:light,dark,system']);
     if ($request->user()) {
         $request->user()->update(['theme' => $request->theme]);
     }

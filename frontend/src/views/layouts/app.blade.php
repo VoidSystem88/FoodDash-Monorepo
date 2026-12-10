@@ -117,9 +117,7 @@
                 </div>
 
                 {{-- RIGHT: BELL + SETTINGS + AVATAR --}}
-                <div class="flex items-center gap-2">
-
-                    {{-- THEME TOGGLE BUTTON (DATABASE SYNC) --}}
+                                    {{-- THEME TOGGLE BUTTON (FULL) --}}
                     <button 
                         x-data="{ 
                             toggle() {
@@ -143,67 +141,17 @@
                             }
                         }"
                         @click="toggle()"
-                        class="p-2 text-gray-600 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-orange-500 transition rounded-full hover:bg-gray-100 dark:hover:bg-dark-850"
+                        class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-neutral-300 bg-gray-100 dark:bg-dark-850 hover:bg-gray-200 dark:hover:bg-dark-700 rounded-lg transition"
                         aria-label="Toggle Dark Mode"
                     >
-                        <svg class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
-                        <svg class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+                        {{-- Sun/Moon Icon --}}
+                        <svg class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                        <svg class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+                        
+                        {{-- Text na nagbabago base sa mode --}}
+                        <span class="hidden md:inline hidden dark:block">Light Mode</span>
+                        <span class="hidden md:inline block dark:hidden">Dark Mode</span>
                     </button>
-
-                    {{-- NOTIFICATION BELL --}}
-                    <div x-data class="relative" x-init="$store.notifications.init()">
-                        <button @click="$store.notifications.toggle()" class="relative p-2 text-gray-600 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-orange-500 transition rounded-full hover:bg-gray-100 dark:hover:bg-dark-850">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-                            <template x-if="$store.notifications.totalUnread > 0"><span class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1" x-text="$store.notifications.totalUnread > 99 ? '99+' : $store.notifications.totalUnread"></span></template>
-                        </button>
-
-                        {{-- DROPDOWN (Pinaikli ko na ang code pero kapareho pa rin ng dati) --}}
-                        <div x-show="$store.notifications.isOpen" x-cloak @click.outside="$store.notifications.isOpen = false" x-transition.opacity class="fixed md:absolute left-4 right-4 md:left-auto md:right-0 top-[calc(3.5rem+0.5rem)] md:top-auto md:mt-2 md:w-96 bg-white dark:bg-dark-800 border border-gray-200 dark:border-dark-700 rounded-xl shadow-2xl z-50 overflow-hidden">
-                            <div class="px-4 py-3 border-b border-gray-100 dark:border-dark-700 flex justify-between items-center bg-gray-50 dark:bg-dark-850">
-                                <span class="text-sm font-semibold text-gray-900 dark:text-neutral-100 flex items-center gap-2">Notifications</span>
-                                <template x-if="$store.notifications.unreadCount > 0">
-                                    <form method="POST" action="{{ route('notifications.mark-all-read') }}" class="inline">@csrf<button type="submit" class="text-xs text-orange-600 dark:text-orange-400 hover:underline">Mark all read</button></form>
-                                </template>
-                            </div>
-                            <div class="max-h-[70vh] overflow-y-auto">
-                                <template x-if="$store.notifications.notifications.length === 0 && $store.notifications.offers.length === 0">
-                                    <div class="py-12 text-center"><p class="text-sm text-gray-500 dark:text-neutral-400">No notifications yet</p></div>
-                                </template>
-                                <template x-for="n in $store.notifications.notifications" :key="n.id">
-                                    <a :href="'/notifications/' + n.id + '/read'" :class="n.read ? 'bg-white dark:bg-dark-800' : 'bg-orange-50 dark:bg-orange-950/20'" class="flex gap-3 px-4 py-3 border-b border-gray-100 dark:border-dark-700 last:border-0 hover:bg-gray-50 dark:hover:bg-dark-850 transition">
-                                        <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-900/40 flex items-center justify-center">
-                                            <svg class="w-4 h-4 text-orange-600 dark:text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-                                        </div>
-                                        <div class="flex-1 min-w-0">
-                                            <p class="text-sm font-medium text-gray-900 dark:text-neutral-100 line-clamp-1" x-text="n.title"></p>
-                                            <p class="text-xs text-gray-600 dark:text-neutral-400 line-clamp-2 mt-0.5" x-text="n.body"></p>
-                                            <p class="text-xs text-gray-400 dark:text-neutral-500 mt-1" x-text="n.created_at"></p>
-                                        </div>
-                                    </a>
-                                </template>
-                            </div>
-                            <div class="px-4 py-2 border-t border-gray-100 dark:border-dark-700 bg-gray-50 dark:bg-dark-850"><a href="{{ route('notifications.index') }}" class="block text-center text-xs text-orange-600 dark:text-orange-400 hover:underline py-1">View all notifications</a></div>
-                        </div>
-                    </div>
-
-                    {{-- AVATAR --}}
-                    @php
-                        if (auth()->user()->isRestaurant()) { $avatarUrl = route('restaurant.profile'); $avatarActive = request()->routeIs('restaurant.profile*'); }
-                        elseif (auth()->user()->isAdmin()) { $avatarUrl = route('admin.profile.index'); $avatarActive = request()->routeIs('admin.profile*'); }
-                        else { $avatarUrl = route('profile.index'); $avatarActive = request()->routeIs('profile*'); }
-                    @endphp
-                    <a href="{{ $avatarUrl }}" class="flex items-center gap-2 px-2 py-1.5 rounded-lg transition {{ $avatarActive ? 'bg-gray-100 dark:bg-dark-850' : 'hover:bg-gray-100 dark:hover:bg-dark-850' }}">
-                        <div class="relative">
-                            @if (auth()->user()->avatar_url)
-                                <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 rounded-full object-cover">
-                            @else
-                                <div class="w-8 h-8 rounded-full {{ auth()->user()->avatar_color }} flex items-center justify-center text-white text-xs font-bold">{{ auth()->user()->initials }}</div>
-                            @endif
-                            @if (auth()->user()->isOnline()) <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 border-2 border-white dark:border-dark-800 rounded-full"></span> @endif
-                        </div>
-                        <span class="hidden md:inline text-sm font-medium text-gray-700 dark:text-neutral-300">{{ auth()->user()->name }}</span>
-                    </a>
-                </div>
             </div>
         </div>
     </nav>
