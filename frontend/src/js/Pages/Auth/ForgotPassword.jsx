@@ -38,7 +38,7 @@ export default function ForgotPassword() {
                         onChange={(e) => setData('email', e.target.value)}
                         required
                         autoFocus
-                        placeholder="youracc@gmail.com"
+                        placeholder="dashbite@gmail.com"
                         className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
                     />
                 </div>

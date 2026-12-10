@@ -106,7 +106,7 @@ export default function Register() {
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
                         required
-                        placeholder="youracc@gmail.com"
+                        placeholder="dashbite@gmail.com"
                         className="w-full border border-zinc-300 rounded-xl px-4 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
                     />
                 </div>
