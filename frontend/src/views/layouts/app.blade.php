@@ -47,7 +47,76 @@
             <div class="flex justify-between items-center h-14">
 
                 {{-- LEFT: LOGO + DESKTOP LINKS --}}
-                                {{-- RIGHT: BELL + SETTINGS + AVATAR --}}
+                <div class="flex items-center gap-6">
+                    @php $config = \App\Models\SystemConfig::current(); @endphp
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
+                        @if ($config->hasLogo() || $config->hasLightLogo() || $config->hasDarkLogo())
+                            <img src="{{ $config->hasLightLogo() ? $config->light_logo_url : $config->logo_url }}"
+                                alt="{{ config('app.name', 'FoodDash') }}"
+                                class="w-auto dark:hidden"
+                                style="height: {{ $config->logo_height_px }}px;">
+                            <img src="{{ $config->hasDarkLogo() ? $config->dark_logo_url : ($config->hasLightLogo() ? $config->light_logo_url : $config->logo_url) }}"
+                                alt="{{ config('app.name', 'FoodDash') }}"
+                                class="w-auto hidden dark:block"
+                                style="height: {{ $config->logo_height_px }}px;">
+                        @else
+                            <span class="font-semibold text-lg text-gray-900 dark:text-neutral-100">
+                                {{ config('app.name', 'FoodDash') }}
+                            </span>
+                        @endif
+                    </a>
+
+                    {{-- CUSTOMER DESKTOP --}}
+                    @if (auth()->user()->isCustomer())
+                        <div class="hidden md:flex items-center gap-1">
+                            <a href="{{ route('customer.restaurants') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('customer.restaurants*') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Restaurants</a>
+                            <a href="{{ route('customer.favorites') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('customer.favorites*') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Favorites</a>
+                            <a href="{{ route('customer.orders') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('customer.orders*') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Orders</a>
+                            <a href="{{ route('customer.chat') }}" x-data="customerChatBadge()" x-init="init()" class="relative px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('customer.chat*') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }} inline-flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+                                Chat
+                                <span x-show="unread > 0" x-cloak class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1" x-text="unread > 99 ? '99+' : unread"></span>
+                            </a>
+                        </div>
+                    @endif
+
+                    {{-- RIDER DESKTOP --}}
+                    @if (auth()->user()->isRider())
+                        <div class="hidden md:flex items-center gap-1">
+                            <a href="{{ route('rider.dashboard') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('rider.dashboard') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Dashboard</a>
+                            <a href="{{ route('rider.earnings') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('rider.earnings*') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Earnings</a>
+                            <a href="{{ route('rider.chat') }}" x-data="chatBadge()" x-init="init()" class="relative px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('rider.chat*') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }} inline-flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+                                Chat
+                                <span x-show="unread > 0" x-cloak class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1" x-text="unread > 99 ? '99+' : unread"></span>
+                            </a>
+                        </div>
+                    @endif
+
+                    {{-- RESTAURANT DESKTOP --}}
+                    @if (auth()->user()->isRestaurant())
+                        <div class="hidden md:flex items-center gap-1">
+                            <a href="{{ route('restaurant.dashboard') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('restaurant.dashboard') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Dashboard</a>
+                            <a href="{{ route('restaurant.orders') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('restaurant.orders') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Orders</a>
+                            <a href="{{ route('menu-items.index') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('menu-items*') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Menu</a>
+                            <a href="{{ route('restaurant.hours') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('restaurant.hours*') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Hours</a>
+                            <a href="{{ route('restaurant.reviews.index') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('restaurant.reviews*') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Reviews</a>
+                            <a href="{{ route('restaurant.analytics') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('restaurant.analytics') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Analytics</a>
+                        </div>
+                    @endif
+
+                    {{-- ADMIN DESKTOP --}}
+                    @if (auth()->user()->isAdmin())
+                        <div class="hidden md:flex items-center gap-1">
+                            <a href="{{ route('admin.dashboard') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('admin.dashboard') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Dashboard</a>
+                            <a href="{{ route('admin.accounts') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('admin.accounts') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Accounts</a>
+                            <a href="{{ route('admin.orders') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('admin.orders') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Orders</a>
+                            <a href="{{ route('admin.reports') }}" class="px-3 py-1.5 rounded-md text-sm transition {{ request()->routeIs('admin.reports') ? 'bg-gray-100 dark:bg-dark-850 text-gray-900 dark:text-neutral-100 font-medium' : 'text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white' }}">Reports</a>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- RIGHT: THEME + BELL + AVATAR --}}
                 <div class="flex items-center gap-2">
 
                     {{-- THEME TOGGLE BUTTON (FULL) --}}
@@ -138,43 +207,6 @@
                         <span class="hidden md:inline text-sm font-medium text-gray-700 dark:text-neutral-300">{{ auth()->user()->name }}</span>
                     </a>
                 </div>
-
-                {{-- RIGHT: BELL + SETTINGS + AVATAR --}}
-                                    {{-- THEME TOGGLE BUTTON (FULL) --}}
-                    <button 
-                        x-data="{ 
-                            toggle() {
-                                const isDark = document.documentElement.classList.contains('dark');
-                                const newTheme = isDark ? 'light' : 'dark';
-                                
-                                if (isDark) {
-                                    document.documentElement.classList.remove('dark');
-                                } else {
-                                    document.documentElement.classList.add('dark');
-                                }
-
-                                fetch('/user/theme', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                                    },
-                                    body: JSON.stringify({ theme: newTheme })
-                                });
-                            }
-                        }"
-                        @click="toggle()"
-                        class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-neutral-300 bg-gray-100 dark:bg-dark-850 hover:bg-gray-200 dark:hover:bg-dark-700 rounded-lg transition"
-                        aria-label="Toggle Dark Mode"
-                    >
-                        {{-- Sun/Moon Icon --}}
-                        <svg class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
-                        <svg class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
-                        
-                        {{-- Text na nagbabago base sa mode --}}
-                        <span class="hidden md:inline hidden dark:block">Light Mode</span>
-                        <span class="hidden md:inline block dark:hidden">Dark Mode</span>
-                    </button>
             </div>
         </div>
     </nav>
