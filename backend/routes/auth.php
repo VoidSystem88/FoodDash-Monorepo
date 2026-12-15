@@ -8,15 +8,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+// GOOGLE OAUTH (kept outside guest middleware so mobile app Chrome Custom Tab handoff always works)
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+Route::get('/auth/app-login', [GoogleAuthController::class, 'appLogin'])->name('auth.google.app-login');
+
 Route::middleware('guest')->group(function () {
 
     // LOGIN
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
-
-    // GOOGLE OAUTH
-    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
-    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
     // REGISTER
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
