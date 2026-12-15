@@ -1,9 +1,14 @@
-import { useState } from 'react';
-import { Link, useForm } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import { Link, router, useForm } from '@inertiajs/react';
 import AppLayout from '../../Layouts/AppLayout';
 
 export default function Index({ user }) {
-    const [theme, setTheme] = useState(user.theme || 'system');    const [showPassword, setShowPassword] = useState(false);
+    const [theme, setTheme] = useState(user.theme || 'light');
+    const [showPassword, setShowPassword] = useState(false);
+
+    useEffect(() => {
+        setTheme(user.theme || 'light');
+    }, [user.theme]);
 
     const profileForm = useForm({
         name: user.name || '',
@@ -22,10 +27,10 @@ export default function Index({ user }) {
         confirm_delete: false,
     });
 
-        const applyTheme = (mode) => {
+    const applyTheme = (mode) => {
         setTheme(mode);
-        
-        // 1. Apply agad sa UI
+        localStorage.setItem('theme', mode);
+
         if (
             mode === 'dark' ||
             (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
@@ -35,15 +40,14 @@ export default function Index({ user }) {
             document.documentElement.classList.remove('dark');
         }
 
-        // 2. I-save sa Database (hindi na sa localStorage)
-        fetch('/user/theme', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
-            body: JSON.stringify({ theme: mode })
-        }).catch(() => {});
+        router.post(
+            '/user/theme',
+            { theme: mode },
+            {
+                preserveScroll: true,
+                preserveState: true,
+            }
+        );
     };
 
     const submitProfile = (e) => {

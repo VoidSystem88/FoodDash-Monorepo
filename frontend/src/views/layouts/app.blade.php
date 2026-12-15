@@ -5,32 +5,32 @@
     <script>
         (function() {
             @auth
-                // Basahin ang theme mula sa DATABASE
                 const userTheme = '{{ auth()->user()->theme ?? "light" }}';
-                if (userTheme === 'dark') {
+                localStorage.setItem('theme', userTheme);
+                const isDark = userTheme === 'dark' || (userTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) {
                     document.documentElement.classList.add('dark');
                 } else {
                     document.documentElement.classList.remove('dark');
                 }
             @else
-                // Guest users: Force light mode
                 document.documentElement.classList.remove('dark');
-            @endguest
+            @endauth
         })();
     </script>
     
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'FoodDash') }}</title>
+    <title>{{ config('app.name', 'DashBite') }}</title>
 
-    {{-- PWA (FIXED PATH) --}}
-    <link rel="manifest" href="/build/manifest.webmanifest">
+    {{-- PWA --}}
+    <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#ff6b35">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="FoodDash">
+    <meta name="apple-mobile-web-app-title" content="{{ config('app.name', 'DashBite') }}">
     <link rel="apple-touch-icon" href="/icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 
@@ -321,7 +321,7 @@
     function customerChatBadge() { return { unread: 0, interval: null, init() { this.fetchUnread(); this.interval = setInterval(() => { this.fetchUnread(); }, 10000); window.addEventListener('beforeunload', () => { if (this.interval) clearInterval(this.interval); }); }, async fetchUnread() { try { const res = await fetch('{{ route('customer.chat.unread-active') }}', { headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, } }); const data = await res.json(); if (typeof data.unread === 'number') { this.unread = data.unread; } } catch (err) { } } } }
     function chatBadge() { return { unread: 0, interval: null, init() { this.fetchUnread(); this.interval = setInterval(() => { this.fetchUnread(); }, 10000); window.addEventListener('beforeunload', () => { if (this.interval) clearInterval(this.interval); }); }, async fetchUnread() { try { const res = await fetch('{{ route('rider.chat.unread-active') }}', { headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, } }); const data = await res.json(); if (typeof data.unread === 'number') { this.unread = data.unread; } } catch (err) { } } } }
     function pwaInstall() { return { showInstall: false, deferredPrompt: null, dismissed: false, init() { if (window.matchMedia('(display-mode: standalone)').matches) return; if (localStorage.getItem('pwa-dismissed') === 'yes') return; window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); this.deferredPrompt = e; this.showInstall = true; }); window.addEventListener('appinstalled', () => { this.showInstall = false; this.deferredPrompt = null; }); }, async install() { if (!this.deferredPrompt) return; this.deferredPrompt.prompt(); const { outcome } = await this.deferredPrompt.userChoice; if (outcome === 'accepted') this.showInstall = false; this.deferredPrompt = null; }, dismiss() { this.showInstall = false; localStorage.setItem('pwa-dismissed', 'yes'); } } }
-    function themeToggle() { return { theme: 'system', init() { const stored = localStorage.getItem('theme'); this.theme = stored || 'system'; window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.theme === 'system') { this.applyTheme(); } }); }, setTheme(mode) { this.theme = mode; localStorage.setItem('theme', mode); this.applyTheme(); }, applyTheme() { const isDark = this.theme === 'dark' || (this.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches); if (isDark) { document.documentElement.classList.add('dark'); } else { document.documentElement.classList.remove('dark'); } } } }
+    function themeToggle() { return { theme: '{{ auth()->user()->theme ?? "light" }}', init() { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.theme === 'system') { this.applyTheme(); } }); }, setTheme(mode) { this.theme = mode; localStorage.setItem('theme', mode); this.applyTheme(); fetch('/user/theme', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' }, body: JSON.stringify({ theme: mode }) }).catch(() => {}); }, applyTheme() { const isDark = this.theme === 'dark' || (this.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches); if (isDark) { document.documentElement.classList.add('dark'); } else { document.documentElement.classList.remove('dark'); } } } }
     
     document.addEventListener('alpine:init', () => {
         Alpine.store('notifications', {

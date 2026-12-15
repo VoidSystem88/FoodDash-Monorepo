@@ -25,38 +25,33 @@ export default function AppLayout({ title, children }) {
     const seenSlideOfferIdsRef = useRef(null);
 
     // ==========================================
-    // THEME STATE & TOGGLE (DATABASE SYNC)
+    // THEME SYNC (DATABASE-DRIVEN)
     // ==========================================
-    const [isDark, setIsDark] = useState(false);
-
     useEffect(() => {
-        // Basahin ang state ng html class na inilagay ng Blade
-        if (typeof document !== 'undefined') {
-            setIsDark(document.documentElement.classList.contains('dark'));
-        }
-    }, []);
-
-    const toggleTheme = () => {
-        const newTheme = isDark ? 'light' : 'dark';
-        
-        // 1. Apply agad sa UI
-        setIsDark(!isDark);
-        if (!isDark) {
-            document.documentElement.classList.add('dark');
-        } else {
+        if (typeof document === 'undefined') return undefined;
+        if (!user) {
             document.documentElement.classList.remove('dark');
+            return undefined;
         }
 
-        // 2. I-save sa Database
-        fetch('/user/theme', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
-            body: JSON.stringify({ theme: newTheme })
-        }).catch(() => {});
-    };
+        const mode = user.theme || 'light';
+        localStorage.setItem('theme', mode);
+
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const apply = () => {
+            const shouldBeDark = mode === 'dark' || (mode === 'system' && mq.matches);
+            document.documentElement.classList.toggle('dark', shouldBeDark);
+        };
+
+        apply();
+
+        if (mode === 'system') {
+            mq.addEventListener('change', apply);
+            return () => mq.removeEventListener('change', apply);
+        }
+
+        return undefined;
+    }, [user?.id, user?.theme]);
 
     // ==========================================
     // PWA FIX: Disable zoom & long-press

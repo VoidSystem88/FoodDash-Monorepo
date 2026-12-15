@@ -313,6 +313,9 @@ Route::post('/user/theme', function (Illuminate\Http\Request $request) {
     if ($request->user()) {
         $request->user()->update(['theme' => $request->theme]);
     }
-    return response()->json(['success' => true]);
+    if ($request->header('X-Inertia')) {
+        return back();
+    }
+    return response()->json(['success' => true, 'theme' => $request->theme]);
 })->middleware('auth');
 require __DIR__.'/auth.php';

@@ -1,12 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '../../Layouts/AppLayout';
 
 export default function Profile({ restaurant = {} }) {
-    const { errors = {} } = usePage().props;
+    const { auth = {}, errors = {} } = usePage().props;
 
-    const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'system');
+    const [theme, setTheme] = useState(() => auth?.user?.theme || 'light');
     const [showLogout, setShowLogout] = useState(false);
+
+    useEffect(() => {
+        if (auth?.user?.theme) {
+            setTheme(auth.user.theme);
+        }
+    }, [auth?.user?.theme]);
 
     const [name, setName] = useState(restaurant.name || '');
     const [badge, setBadge] = useState(restaurant.badge || '');
@@ -26,6 +32,14 @@ export default function Profile({ restaurant = {} }) {
         } else {
             document.documentElement.classList.remove('dark');
         }
+        router.post(
+            '/user/theme',
+            { theme: next },
+            {
+                preserveScroll: true,
+                preserveState: true,
+            }
+        );
     };
 
     const uploadImage = (file, url, fieldName) => {

@@ -516,12 +516,9 @@
 <script>
     function profileHeader() {
         return {
-            theme: 'system',
+            theme: '{{ auth()->user()->theme ?? "light" }}',
 
             init() {
-                const stored = localStorage.getItem('theme');
-                this.theme = stored || 'system';
-
                 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
                     if (this.theme === 'system') {
                         this.applyTheme();
@@ -533,6 +530,15 @@
                 this.theme = mode;
                 localStorage.setItem('theme', mode);
                 this.applyTheme();
+                fetch('/user/theme', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    },
+                    body: JSON.stringify({ theme: mode }),
+                }).catch(() => {});
             },
 
             applyTheme() {

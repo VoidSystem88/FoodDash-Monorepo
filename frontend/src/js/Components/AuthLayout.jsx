@@ -29,7 +29,6 @@ export default function AuthLayout({
     );
 
     useEffect(() => {
-        localStorage.setItem('theme', 'light');
         document.documentElement.classList.remove('dark');
     }, []);
 

@@ -4,8 +4,13 @@ import './bootstrap';
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 
+const appName =
+    document
+        .querySelector('meta[name="apple-mobile-web-app-title"]')
+        ?.getAttribute('content') || 'DashBite';
+
 createInertiaApp({
-    title: (title) => (title ? `${title} — FoodDash` : 'FoodDash'),
+    title: (title) => (title ? `${title} — ${appName}` : appName),
     resolve: (name) => {
         const pages = import.meta.glob('./Pages/**/*.jsx', { eager: true });
         return pages[`./Pages/${name}.jsx`];

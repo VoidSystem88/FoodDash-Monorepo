@@ -3,28 +3,31 @@
 <head>
     <script>
     (function() {
-        @guest
-            localStorage.setItem('theme', 'light');
-            document.documentElement.classList.remove('dark');
-        @else
-            const stored = localStorage.getItem('theme');
-            if (stored === 'dark' || ((stored === 'system' || !stored) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        @auth
+            const userTheme = '{{ auth()->user()->theme ?? "light" }}';
+            localStorage.setItem('theme', userTheme);
+            const isDark = userTheme === 'dark' || (userTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (isDark) {
                 document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
             }
-        @endguest
+        @else
+            document.documentElement.classList.remove('dark');
+        @endauth
     })();
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title inertia>{{ config('app.name', 'FoodDash') }}</title>
+    <title inertia>{{ config('app.name', 'DashBite') }}</title>
 
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#ff6b35">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="FoodDash">
+    <meta name="apple-mobile-web-app-title" content="{{ config('app.name', 'DashBite') }}">
     <link rel="apple-touch-icon" href="/icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 

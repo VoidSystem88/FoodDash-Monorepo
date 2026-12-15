@@ -25,6 +25,7 @@ class SettingsController extends Controller
                 'email' => $user->email,
                 'phone' => $user->phone,
                 'gender' => $user->gender,
+                'theme' => $user->theme ?: 'light',
                 'role' => $user->role,
             ],
         ]);

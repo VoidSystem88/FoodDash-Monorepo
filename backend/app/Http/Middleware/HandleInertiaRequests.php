@@ -47,6 +47,7 @@ class HandleInertiaRequests extends Middleware
                         'status' => $user->status,
                         'phone' => $user->phone,
                         'gender' => $user->gender,
+                        'theme' => $user->theme ?: 'light',
                         'avatar_url' => $user->avatar_url ?: null,
                         'initials' => $user->initials,
                         'avatar_color' => $user->avatar_color,
