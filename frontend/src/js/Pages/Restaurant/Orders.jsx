@@ -268,6 +268,16 @@ export default function Orders({
                                                                     {'★'.repeat(order.restaurant_rating)}
                                                                 </p>
                                                             )}
+                                                            {order.rejection_reason && order.status === 'rejected' && (
+                                                                <p className="text-xs font-medium text-red-600 dark:text-red-400">
+                                                                    Rejection reason: {order.rejection_reason}
+                                                                </p>
+                                                            )}
+                                                            {order.cancellation_reason && order.status === 'cancelled' && (
+                                                                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                                                                    Cancelled reason: {order.cancellation_reason}
+                                                                </p>
+                                                            )}
                                                             {order.has_delivery_issue ? (
                                                                 <p className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 dark:text-red-400">
                                                                     Customer reported not received{order.delivery_issue_reason ? `: ${order.delivery_issue_reason}` : ''}

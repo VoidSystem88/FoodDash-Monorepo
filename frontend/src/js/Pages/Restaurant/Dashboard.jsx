@@ -28,6 +28,7 @@ export default function Dashboard({ restaurant, orders = [], ratingStats = {} })
     const [newOrderIds, setNewOrderIds] = useState([]);
     const [rejectingId, setRejectingId] = useState(null);
     const [rejectionReason, setRejectionReason] = useState('');
+    const [customRejectionNote, setCustomRejectionNote] = useState('');
 
     // External order form state
     const [showExternal, setShowExternal] = useState(false);
@@ -103,14 +104,25 @@ export default function Dashboard({ restaurant, orders = [], ratingStats = {} })
     const submitReject = (e, orderId) => {
         e.preventDefault();
         if (!rejectionReason) return;
+        const note = customRejectionNote.trim();
+        if (rejectionReason === 'Other' && !note) return;
+
+        const finalReason =
+            rejectionReason === 'Other'
+                ? note
+                : note
+                    ? `${rejectionReason} — ${note}`
+                    : rejectionReason;
+
         router.post(
             `/restaurant/orders/${orderId}/reject`,
-            { rejection_reason: rejectionReason },
+            { rejection_reason: finalReason },
             {
                 preserveScroll: true,
                 onSuccess: () => {
                     setRejectingId(null);
                     setRejectionReason('');
+                    setCustomRejectionNote('');
                 },
             }
         );
@@ -614,7 +626,7 @@ export default function Dashboard({ restaurant, orders = [], ratingStats = {} })
                                                     className="mt-3 p-4 bg-zinc-50 dark:bg-zinc-800 border-l-4 border-orange-500 rounded-lg space-y-3"
                                                 >
                                                     <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                                                        Reason for rejection
+                                                        Reason for rejection (visible to customer)
                                                     </label>
                                                     <select
                                                         value={rejectionReason}
@@ -629,6 +641,21 @@ export default function Dashboard({ restaurant, orders = [], ratingStats = {} })
                                                             </option>
                                                         ))}
                                                     </select>
+                                                    {rejectionReason && (
+                                                        <input
+                                                            type="text"
+                                                            value={customRejectionNote}
+                                                            onChange={(e) => setCustomRejectionNote(e.target.value)}
+                                                            required={rejectionReason === 'Other'}
+                                                            maxLength={350}
+                                                            placeholder={
+                                                                rejectionReason === 'Other'
+                                                                    ? 'Please explain why the order was rejected...'
+                                                                    : 'Optional note for customer (e.g. which item is sold out)...'
+                                                            }
+                                                            className="w-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white rounded-lg px-3 py-2 text-sm"
+                                                        />
+                                                    )}
                                                     <button
                                                         type="submit"
                                                         className="bg-orange-500 text-white px-5 py-2 rounded-lg font-medium text-sm hover:bg-orange-600 transition"

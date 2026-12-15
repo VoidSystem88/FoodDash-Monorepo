@@ -261,13 +261,19 @@ class OrderController extends Controller
 
         $order->update([
             'status' => 'rejected',
-            'rejection_reason' => $data['rejection_reason'],
+            'rejection_reason' => trim($data['rejection_reason']),
         ]);
 
         try {
             $order->customer->notify(new OrderStatusNotification($order->fresh()));
         } catch (\Throwable $e) {
             \Log::warning('Reject notification failed: ' . $e->getMessage());
+        }
+
+        try {
+            broadcast(new OrderStatusUpdated($order->fresh()));
+        } catch (\Throwable $e) {
+            \Log::warning('OrderStatusUpdated broadcast failed: ' . $e->getMessage());
         }
 
         return back()->with('success', 'Order rejected.');
@@ -553,6 +559,8 @@ class OrderController extends Controller
                     ? Carbon::parse($order->customer_received_at)->format('M d, Y · g:i A')
                     : null,
                 'delivery_issue_reason' => $order->delivery_issue_reason,
+                'rejection_reason' => $order->rejection_reason,
+                'cancellation_reason' => $order->cancellation_reason,
             ])->values(),
             'total' => $paginated->total(),
             'current_page' => $paginated->currentPage(),

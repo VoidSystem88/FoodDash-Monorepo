@@ -404,7 +404,13 @@ export default function Track({ order }) {
                 {/* STATUS CARD */}
                 <div className="bg-white dark:bg-dark-800 rounded-2xl border border-gray-200 dark:border-dark-700 p-5">
                     <p className="text-xs uppercase tracking-wider text-gray-500 font-bold mb-1">Current Status</p>
-                    <p className="text-lg font-bold text-gray-900 dark:text-neutral-100">
+                    <p
+                        className={`text-lg font-bold ${
+                            TERMINAL_STATUSES.includes(status) || order.has_delivery_issue
+                                ? 'text-red-600 dark:text-red-400'
+                                : 'text-gray-900 dark:text-neutral-100'
+                        }`}
+                    >
                         {order.has_delivery_issue
                             ? 'Reported: Order did not arrive'
                             : order.is_confirmed_received
@@ -412,42 +418,120 @@ export default function Track({ order }) {
                                 : STATUS_LABELS[status] || status.replace(/_/g, ' ')}
                     </p>
 
-                    <div className="mt-6 flex items-center">
-                        {STEPS.map((step, i) => (
-                            <div key={step} className="flex items-center flex-1 last:flex-none">
-                                <div
-                                    className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                                        stepIndex >= i
-                                            ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white'
-                                            : 'bg-gray-200 dark:bg-dark-700 text-gray-500'
-                                    }`}
-                                >
-                                    {i + 1}
+                    {status === 'rejected' && (
+                        <div className="mt-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 p-4 space-y-2.5">
+                            <div className="flex items-start gap-2.5">
+                                <svg className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <div className="space-y-1">
+                                    <p className="text-sm font-bold text-red-800 dark:text-red-200">
+                                        Why your order was rejected
+                                    </p>
+                                    <p className="text-sm text-red-700 dark:text-red-300 font-medium">
+                                        {order.rejection_reason || 'No specific reason was provided by the restaurant.'}
+                                    </p>
+                                    {order.payment_method && order.payment_method !== 'cod' ? (
+                                        <p className="text-xs text-red-600 dark:text-red-400 pt-1">
+                                            Payment method: {order.payment_method.toUpperCase()}
+                                            {order.payment_reference ? ` (Ref: ${order.payment_reference})` : ''}. Please keep your reference if you need refund assistance.
+                                        </p>
+                                    ) : (
+                                        <p className="text-xs text-red-600 dark:text-red-400 pt-1">
+                                            Cash on Delivery — no payment was charged.
+                                        </p>
+                                    )}
                                 </div>
-                                {i < STEPS.length - 1 && (
-                                    <div
-                                        className={`flex-1 h-0.5 mx-1 ${
-                                            stepIndex > i ? 'bg-orange-500' : 'bg-gray-200 dark:bg-dark-700'
-                                        }`}
-                                    />
+                            </div>
+                            <div className="flex flex-wrap gap-2 pt-1">
+                                <Link
+                                    href="/restaurants"
+                                    className="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition"
+                                >
+                                    Browse Other Restaurants
+                                </Link>
+                                {order.restaurant_id && (
+                                    <Link
+                                        href={`/restaurants/${order.restaurant_id}`}
+                                        className="px-4 py-2 rounded-xl border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 text-xs font-bold hover:bg-red-100/50 dark:hover:bg-red-950/50 transition"
+                                    >
+                                        View {order.restaurant_name}
+                                    </Link>
                                 )}
                             </div>
-                        ))}
-                    </div>
-                    <div className="flex justify-between mt-2">
-                        {STEPS.map((step, i) => (
-                            <span
-                                key={step}
-                                className={`text-[10px] sm:text-xs ${
-                                    stepIndex >= i
-                                        ? 'text-gray-900 dark:text-white font-bold'
-                                        : 'text-gray-400'
-                                }`}
+                        </div>
+                    )}
+
+                    {status === 'cancelled' && (
+                        <div className="mt-4 rounded-xl bg-gray-50 dark:bg-dark-850 border border-gray-200 dark:border-dark-700 p-4 space-y-1.5">
+                            <p className="text-sm font-bold text-gray-800 dark:text-neutral-200">
+                                Order Cancelled
+                            </p>
+                            {order.cancellation_reason && (
+                                <p className="text-sm text-gray-600 dark:text-neutral-300">
+                                    Reason: {order.cancellation_reason}
+                                </p>
+                            )}
+                        </div>
+                    )}
+
+                    {status === 'no_rider' && (
+                        <div className="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-4 space-y-2">
+                            <p className="text-sm font-bold text-amber-800 dark:text-amber-200">
+                                No Rider Available
+                            </p>
+                            <p className="text-xs text-amber-700 dark:text-amber-300">
+                                Unfortunately, no delivery rider was available to accept this order right now.
+                            </p>
+                            <Link
+                                href="/restaurants"
+                                className="inline-flex px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition"
                             >
-                                {step}
-                            </span>
-                        ))}
-                    </div>
+                                Order Again
+                            </Link>
+                        </div>
+                    )}
+
+                    {!TERMINAL_STATUSES.includes(status) && (
+                        <>
+                            <div className="mt-6 flex items-center">
+                                {STEPS.map((step, i) => (
+                                    <div key={step} className="flex items-center flex-1 last:flex-none">
+                                        <div
+                                            className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
+                                                stepIndex >= i
+                                                    ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white'
+                                                    : 'bg-gray-200 dark:bg-dark-700 text-gray-500'
+                                            }`}
+                                        >
+                                            {i + 1}
+                                        </div>
+                                        {i < STEPS.length - 1 && (
+                                            <div
+                                                className={`flex-1 h-0.5 mx-1 ${
+                                                    stepIndex > i ? 'bg-orange-500' : 'bg-gray-200 dark:bg-dark-700'
+                                                }`}
+                                            />
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="flex justify-between mt-2">
+                                {STEPS.map((step, i) => (
+                                    <span
+                                        key={step}
+                                        className={`text-[10px] sm:text-xs ${
+                                            stepIndex >= i
+                                                ? 'text-gray-900 dark:text-white font-bold'
+                                                : 'text-gray-400'
+                                        }`}
+                                    >
+                                        {step}
+                                    </span>
+                                ))}
+                            </div>
+                        </>
+                    )}
                 </div>
 
                 {/* ORDER RECEIVED / NON-DELIVERY CONFIRMATION CARD */}

@@ -104,6 +104,12 @@ class OrderStatusNotification extends Notification
         $body = "Order #{$this->order->id} — {$label}";
         if ($this->order->status === 'delivered') {
             $body = "Order #{$this->order->id} — Marked delivered. Tap Order Received or report if missing.";
+        } elseif ($this->order->status === 'rejected') {
+            $body = $this->order->rejection_reason
+                ? "Order #{$this->order->id} rejected: {$this->order->rejection_reason}"
+                : "Order #{$this->order->id} was rejected by the restaurant.";
+        } elseif ($this->order->status === 'cancelled' && $this->order->cancellation_reason) {
+            $body = "Order #{$this->order->id} cancelled: {$this->order->cancellation_reason}";
         } elseif ($this->order->status === 'rider_assigned' && $this->order->rider) {
             $body .= " ({$this->order->rider->user->name})";
         }

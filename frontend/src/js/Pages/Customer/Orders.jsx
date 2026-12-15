@@ -186,7 +186,8 @@ export default function Orders({ orders = [] }) {
                                     </div>
                                     <span
                                         className={`whitespace-nowrap shrink-0 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase ${
-                                            order.has_delivery_issue
+                                            order.has_delivery_issue ||
+                                            ['rejected', 'cancelled', 'no_rider'].includes(order.status)
                                                 ? 'bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300'
                                                 : order.is_confirmed_received
                                                     ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
@@ -204,6 +205,34 @@ export default function Orders({ orders = [] }) {
                                                     : order.status.replace(/_/g, ' ')}
                                     </span>
                                 </div>
+
+                                {order.status === 'rejected' && (
+                                    <div className="rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300 space-y-1">
+                                        <p className="font-bold flex items-center gap-1.5 text-red-800 dark:text-red-200">
+                                            <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                            </svg>
+                                            Order Rejected by Restaurant
+                                        </p>
+                                        <p>
+                                            <span className="font-semibold">Reason:</span>{' '}
+                                            {order.rejection_reason || 'No reason provided by the restaurant.'}
+                                        </p>
+                                    </div>
+                                )}
+
+                                {order.status === 'cancelled' && order.cancellation_reason && (
+                                    <div className="rounded-xl bg-gray-50 dark:bg-dark-850 border border-gray-200 dark:border-dark-700 px-3.5 py-2.5 text-xs text-gray-700 dark:text-neutral-300">
+                                        <span className="font-semibold">Cancellation Reason:</span>{' '}
+                                        {order.cancellation_reason}
+                                    </div>
+                                )}
+
+                                {order.status === 'no_rider' && (
+                                    <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-3.5 py-2.5 text-xs text-amber-800 dark:text-amber-200">
+                                        No rider was available to accept this delivery request.
+                                    </div>
+                                )}
 
                                 {order.status === 'delivered' && order.can_confirm_received && !order.has_delivery_issue && (
                                     <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-3.5 py-2.5 text-xs text-amber-800 dark:text-amber-200">
@@ -238,8 +267,19 @@ export default function Orders({ orders = [] }) {
                                             href={`/orders/${order.id}`}
                                             className="px-3.5 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition"
                                         >
-                                            Track Order
+                                            {['rejected', 'cancelled', 'no_rider'].includes(order.status)
+                                                ? 'View Details'
+                                                : 'Track Order'}
                                         </Link>
+
+                                        {['rejected', 'no_rider'].includes(order.status) && order.restaurant_id && (
+                                            <Link
+                                                href={`/restaurants/${order.restaurant_id}`}
+                                                className="px-3.5 py-1.5 rounded-xl border border-gray-300 dark:border-dark-600 text-gray-700 dark:text-neutral-300 text-xs font-semibold hover:bg-gray-50 dark:hover:bg-dark-850 transition"
+                                            >
+                                                View Store
+                                            </Link>
+                                        )}
 
                                         {order.can_chat && (
                                             <Link
