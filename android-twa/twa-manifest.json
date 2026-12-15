@@ -1,0 +1,69 @@
+{
+  "packageId": "pro.dashbite.app",
+  "host": "dashbite.pro",
+  "name": "DashBite — Food Delivery",
+  "launcherName": "DashBite",
+  "display": "standalone",
+  "themeColor": "#FF6B35",
+  "themeColorDark": "#18181B",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#18181B",
+  "navigationDividerColor": "#E5E7EB",
+  "navigationDividerColorDark": "#27272A",
+  "backgroundColor": "#FFFFFF",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://dashbite.pro/icon-512.png",
+  "maskableIconUrl": "https://dashbite.pro/icon-512.png",
+  "monochromeIconUrl": "",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "C:\\Users\\jelvi\\FoodDash\\android-twa\\dashbite-upload.keystore",
+    "alias": "dashbite"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "My Orders",
+      "shortName": "Orders",
+      "url": "/orders",
+      "chosenIconUrl": "https://dashbite.pro/icon-192.png"
+    },
+    {
+      "name": "Browse Restaurants",
+      "shortName": "Restaurants",
+      "url": "/restaurants",
+      "chosenIconUrl": "https://dashbite.pro/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://dashbite.pro/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    },
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://dashbite.pro/",
+  "minSdkVersion": 21,
+  "orientation": "portrait",
+  "fingerprints": [
+    {
+      "name": "dashbite-upload",
+      "value": "66:A0:E2:95:39:67:5C:85:7C:3B:8D:A5:E8:72:70:FE:C2:55:A8:2C:9C:C7:92:DF:84:E1:BB:FD:7A:83:E2:BC"
+    }
+  ],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1"
+}

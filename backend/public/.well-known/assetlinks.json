@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "pro.dashbite.app",
+      "sha256_cert_fingerprints": [
+        "66:A0:E2:95:39:67:5C:85:7C:3B:8D:A5:E8:72:70:FE:C2:55:A8:2C:9C:C7:92:DF:84:E1:BB:FD:7A:83:E2:BC"
+      ]
+    }
+  }
+]

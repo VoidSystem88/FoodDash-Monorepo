@@ -36,3 +36,14 @@ Thumbs.db
 /.zed
 Homestead.json
 Homestead.yaml
+
+# Android TWA keystore & generated build outputs
+/android-twa/local.properties
+/android-twa/*.keystore
+/android-twa/*.jks
+/android-twa/*.apk
+/android-twa/*.aab
+/android-twa/*.idsig
+/android-twa/build/
+/android-twa/app/build/
+/android-twa/.gradle/
