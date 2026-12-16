@@ -273,6 +273,10 @@ public class LauncherActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        String defaultUa = settings.getUserAgentString();
+        if (defaultUa != null && !defaultUa.contains("DashBiteApp")) {
+            settings.setUserAgentString(defaultUa + " DashBiteApp/1.0.3");
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         }

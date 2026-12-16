@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AiBubble from '../Components/AiBubble';
+import FloatingAppDownload from '../Components/FloatingAppDownload';
 import NearbyRadarModal from '../Components/NearbyRadarModal';
 import NotificationIcon from '../Components/NotificationIcon';
 import { playAlertBeep, useVisibilityPolling } from '../utils/polling';
@@ -889,6 +890,9 @@ export default function AppLayout({ title, children }) {
             {user?.role === 'customer' && (
                 <NearbyRadarModal isOpen={radarOpen} onClose={handleCloseRadar} />
             )}
+
+            {/* FLOATING APK DOWNLOAD CTA (AUTO-HIDDEN INSIDE WRAPPER / PWA, HIDES ON SCROLL DOWN) */}
+            <FloatingAppDownload hasBottomNav={Boolean(user && ['customer', 'rider', 'restaurant'].includes(user.role))} />
         </div>
     );
 }
