@@ -1,12 +1,14 @@
 export default function Offline() {
     return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-dark-900 p-6 text-center">
-            <div className="relative mb-8">
+            <div className="relative mb-7">
                 <div className="absolute inset-0 bg-orange-500 blur-2xl opacity-20 rounded-full animate-pulse"></div>
-                <div className="relative bg-white dark:bg-dark-800 p-6 rounded-full shadow-xl border border-gray-100 dark:border-dark-700">
-                    <svg className="w-16 h-16 text-orange-500 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-2.828 5.656a9 9 0 01-2.122-9.192M9.172 18.364L3 21" />
-                    </svg>
+                <div className="relative bg-white dark:bg-dark-800 p-5 rounded-3xl shadow-xl border border-orange-100 dark:border-dark-700">
+                    <img
+                        src="/images/no-connection.png"
+                        alt="No Connection"
+                        className="w-20 h-20 object-contain"
+                    />
                 </div>
             </div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">No Connection</h1>

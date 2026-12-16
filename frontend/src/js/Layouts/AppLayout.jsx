@@ -19,7 +19,26 @@ export default function AppLayout({ title, children }) {
 
     const [notifOpen, setNotifOpen] = useState(false);
     const [radarOpen, setRadarOpen] = useState(false);
+    const [isOffline, setIsOffline] = useState(() =>
+        typeof window !== 'undefined' &&
+        !window.navigator?.userAgent?.includes('DashBiteApp') &&
+        window.navigator?.onLine === false
+    );
     const handleCloseRadar = useCallback(() => setRadarOpen(false), []);
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || window.navigator?.userAgent?.includes('DashBiteApp')) {
+            return undefined;
+        }
+        const goOffline = () => setIsOffline(true);
+        const goOnline = () => setIsOffline(false);
+        window.addEventListener('offline', goOffline);
+        window.addEventListener('online', goOnline);
+        return () => {
+            window.removeEventListener('offline', goOffline);
+            window.removeEventListener('online', goOnline);
+        };
+    }, []);
     const [notifications, setNotifications] = useState([]);
     const [unreadNotifs, setUnreadNotifs] = useState(unreadNotificationsCount);
     const [chatUnread, setChatUnread] = useState(0);
@@ -436,6 +455,26 @@ export default function AppLayout({ title, children }) {
             )}
 
             {/* TOP NAVBAR */}
+            {isOffline && (
+                <div className="fixed top-3 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-auto sm:min-w-[320px] z-[120] bg-white dark:bg-dark-800 border border-orange-300 dark:border-orange-800 rounded-2xl shadow-xl px-3.5 py-2.5 flex items-center gap-3 animate-modal-card-in">
+                    <img
+                        src="/images/no-connection.png"
+                        alt="No Connection"
+                        className="w-9 h-9 object-contain flex-shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                        <p className="text-xs font-extrabold text-gray-900 dark:text-neutral-100">No Internet Connection</p>
+                        <p className="text-[11px] text-gray-500 dark:text-neutral-400">Check your Wi-Fi or mobile data</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => window.location.reload()}
+                        className="px-3 py-1.5 rounded-full bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition flex-shrink-0"
+                    >
+                        Retry
+                    </button>
+                </div>
+            )}
             <nav className="bg-white dark:bg-dark-800/95 dark:backdrop-blur-md border-b border-gray-200 dark:border-dark-700 sticky top-0 z-40 transition-colors">
                 <div className="max-w-6xl mx-auto px-4">
                     <div className="flex justify-between items-center h-14">
