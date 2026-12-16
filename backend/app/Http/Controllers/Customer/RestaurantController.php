@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Restaurant;
+use App\Models\SystemConfig;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -158,6 +159,69 @@ public function randomMenuItems()
                 'is_favorited' => $favFoodIds->has($item->id),
             ])->values(),
             'reviews' => $reviews->values(),
+        ]);
+    }
+
+    public function nearby(Request $request)
+    {
+        $config = SystemConfig::current();
+        $lat = is_numeric($request->query('lat')) ? (float) $request->query('lat') : (float) ($config->town_center_lat ?? 8.4822);
+        $lng = is_numeric($request->query('lng')) ? (float) $request->query('lng') : (float) ($config->town_center_lng ?? 124.6472);
+        $radiusKm = is_numeric($request->query('radius_km'))
+            ? max(0.5, min(25.0, (float) $request->query('radius_km')))
+            : 5.0;
+
+        $haversine = function (float $lat1, float $lng1, float $lat2, float $lng2): float {
+            $earthKm = 6371.0;
+            $dLat = deg2rad($lat2 - $lat1);
+            $dLng = deg2rad($lng2 - $lng1);
+            $a = sin($dLat / 2) ** 2
+                + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+            return $earthKm * 2 * atan2(sqrt($a), sqrt(max(0.0, 1 - $a)));
+        };
+
+        $stores = Restaurant::with(['user:id,status', 'hours'])
+            ->withCount(['menuItems' => fn ($q) => $q->where('is_available', true)])
+            ->whereHas('user', fn ($q) => $q->where('status', 'approved'))
+            ->where('is_open', true)
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->get()
+            ->filter(fn ($r) => ((float) $r->latitude !== 0.0 || (float) $r->longitude !== 0.0) && $r->isOpenNow())
+            ->map(function ($r) use ($lat, $lng, $haversine) {
+                $rLat = (float) $r->latitude;
+                $rLng = (float) $r->longitude;
+                $distanceKm = $haversine($lat, $lng, $rLat, $rLng);
+                $prep = (int) ($r->prep_time_minutes ?: 15);
+                $etaMin = max(10, (int) round($prep + ($distanceKm / 25.0) * 60));
+
+                return [
+                    'id' => $r->id,
+                    'name' => $r->name,
+                    'address' => $r->address,
+                    'cuisine' => $r->cuisine,
+                    'display_badge' => $r->display_badge,
+                    'profile_image_url' => $r->profile_image_url,
+                    'latitude' => $rLat,
+                    'longitude' => $rLng,
+                    'distance_km' => round($distanceKm, 2),
+                    'eta_min' => $etaMin,
+                    'rating_avg' => round((float) $r->rating_avg, 1),
+                    'rating_count' => (int) $r->rating_count,
+                    'menu_items_count' => (int) $r->menu_items_count,
+                    'status_label' => $r->status_label,
+                    'url' => route('customer.restaurants.show', $r),
+                ];
+            })
+            ->filter(fn ($s) => $s['distance_km'] <= $radiusKm)
+            ->sortBy('distance_km')
+            ->values();
+
+        return response()->json([
+            'center' => ['lat' => $lat, 'lng' => $lng],
+            'radius_km' => $radiusKm,
+            'count' => $stores->count(),
+            'stores' => $stores,
         ]);
     }
 }

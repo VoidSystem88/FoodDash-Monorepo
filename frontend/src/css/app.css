@@ -121,6 +121,68 @@
 .animate-modal-card-out { animation: modalCardOut 0.18s ease-in both; }
 .animate-logout-icon { animation: logoutIconPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both; }
 
+@keyframes radarSweep {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes radarPulseRing {
+    0% {
+        transform: scale(0.16);
+        opacity: 0.75;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0;
+    }
+}
+
+@keyframes radarPinPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.25) translateY(10px);
+    }
+    65% {
+        opacity: 1;
+        transform: scale(1.12) translateY(-2px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes radarButtonHalo {
+    0% {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+    70%, 100% {
+        transform: scale(1.55);
+        opacity: 0;
+    }
+}
+
+.animate-radar-sweep {
+    animation: radarSweep 1.9s linear infinite;
+}
+
+.animate-radar-ring {
+    animation: radarPulseRing 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-radar-ring-delayed {
+    animation: radarPulseRing 2s cubic-bezier(0.16, 1, 0.3, 1) 1s infinite;
+}
+
+.animate-radar-pin-pop {
+    animation: radarPinPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-radar-halo {
+    animation: radarButtonHalo 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .animate-auth-right,
     .animate-auth-left,
@@ -130,7 +192,12 @@
     .animate-modal-backdrop-out,
     .animate-modal-card-in,
     .animate-modal-card-out,
-    .animate-logout-icon {
+    .animate-logout-icon,
+    .animate-radar-sweep,
+    .animate-radar-ring,
+    .animate-radar-ring-delayed,
+    .animate-radar-pin-pop,
+    .animate-radar-halo {
         animation: none !important;
     }
 }

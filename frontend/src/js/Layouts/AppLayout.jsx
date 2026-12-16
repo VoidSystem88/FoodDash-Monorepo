@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AiBubble from '../Components/AiBubble';
+import NearbyRadarModal from '../Components/NearbyRadarModal';
 import NotificationIcon from '../Components/NotificationIcon';
 import { playAlertBeep, useVisibilityPolling } from '../utils/polling';
 
@@ -16,6 +17,7 @@ export default function AppLayout({ title, children }) {
     const user = auth?.user;
 
     const [notifOpen, setNotifOpen] = useState(false);
+    const [radarOpen, setRadarOpen] = useState(false);
     const [notifications, setNotifications] = useState([]);
     const [unreadNotifs, setUnreadNotifs] = useState(unreadNotificationsCount);
     const [chatUnread, setChatUnread] = useState(0);
@@ -469,6 +471,16 @@ export default function AppLayout({ title, children }) {
                                             </span>
                                         )}
                                     </Link>
+                                    <button
+                                        type="button"
+                                        onClick={() => setRadarOpen(true)}
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-800/70 hover:bg-orange-100 dark:hover:bg-orange-950/70 transition"
+                                    >
+                                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 11c.552 0 1-.448 1-1s-.448-1-1-1-1 .448-1 1 .448 1 1 1zm0 0v9m-7.071-2.929A9.969 9.969 0 012 10c0-5.523 4.477-10 10-10s10 4.477 10 10a9.969 9.969 0 01-2.929 7.071M7.757 14.243a6 6 0 118.486 0" />
+                                        </svg>
+                                        Nearby Radar
+                                    </button>
                                 </div>
                             )}
 
@@ -679,6 +691,17 @@ export default function AppLayout({ title, children }) {
                             </div>
                         ) : (
                             <div className="flex items-center gap-2 flex-shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={() => setRadarOpen(true)}
+                                    aria-label="Scan Nearby Stores"
+                                    className="inline-flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-orange-50 text-orange-600 border border-orange-200 hover:bg-orange-100 transition"
+                                >
+                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 11c.552 0 1-.448 1-1s-.448-1-1-1-1 .448-1 1 .448 1 1 1zm0 0v9m-7.071-2.929A9.969 9.969 0 012 10c0-5.523 4.477-10 10-10s10 4.477 10 10a9.969 9.969 0 01-2.929 7.071M7.757 14.243a6 6 0 118.486 0" />
+                                    </svg>
+                                    <span className="hidden sm:inline">Nearby</span>
+                                </button>
                                 <Link
                                     href="/restaurants"
                                     className={`hidden sm:inline-flex whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-md text-sm transition ${
@@ -721,6 +744,22 @@ export default function AppLayout({ title, children }) {
                 )}
                 {children}
             </main>
+
+            {/* FLOATING RADAR BUTTON ABOVE CENTER ORDERS TAB — CUSTOMER MOBILE */}
+            {user?.role === 'customer' && (
+                <button
+                    type="button"
+                    onClick={() => setRadarOpen(true)}
+                    aria-label="Scan Nearby Stores"
+                    title="Scan Nearby Stores"
+                    className="md:hidden fixed bottom-[74px] left-1/2 -translate-x-1/2 z-40 flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-[0_8px_22px_rgba(234,88,12,0.45)] border-2 border-white dark:border-dark-800 hover:scale-105 active:scale-95 transition"
+                >
+                    <span className="pointer-events-none absolute inset-0 rounded-full bg-orange-500/40 animate-radar-halo" />
+                    <svg className="relative w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 11c.552 0 1-.448 1-1s-.448-1-1-1-1 .448-1 1 .448 1 1 1zm0 0v9m-7.071-2.929A9.969 9.969 0 012 10c0-5.523 4.477-10 10-10s10 4.477 10 10a9.969 9.969 0 01-2.929 7.071M7.757 14.243a6 6 0 118.486 0" />
+                    </svg>
+                </button>
+            )}
 
             {/* MOBILE BOTTOM NAVIGATION — CUSTOMER */}
             {user?.role === 'customer' && (
@@ -854,6 +893,11 @@ export default function AppLayout({ title, children }) {
 
             {/* FLOATING CUSTOMER AI ASSISTANT */}
             {user?.role === 'customer' && <AiBubble />}
+
+            {/* SCAN NEARBY STORES RADAR MODAL */}
+            {(!user || user?.role === 'customer') && (
+                <NearbyRadarModal isOpen={radarOpen} onClose={() => setRadarOpen(false)} />
+            )}
         </div>
     );
 }

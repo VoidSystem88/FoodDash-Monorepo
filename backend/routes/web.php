@@ -41,6 +41,8 @@ Route::get('/restaurants/{restaurant}/reviews', [RestaurantReviewController::cla
     ->name('customer.restaurants.reviews');
 Route::get('/random-menu-items', [RestaurantController::class, 'randomMenuItems'])
     ->name('customer.menu.random');
+Route::get('/nearby-restaurants', [RestaurantController::class, 'nearby'])
+    ->name('customer.restaurants.nearby');
 
 // ============================================
 // CUSTOMER ROUTES (Auth Required)
