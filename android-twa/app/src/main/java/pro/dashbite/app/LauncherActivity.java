@@ -5,8 +5,10 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,6 +18,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.ValueCallback;
@@ -41,9 +44,11 @@ public class LauncherActivity extends Activity {
     private static final int REQ_LOCATION = 1002;
     private static final int REQ_NOTIFICATIONS = 1003;
 
+    private static final long MIN_SPLASH_MS = 950L;
+
     private WebView webView;
     private ProgressBar topProgressBar;
-    private LinearLayout splashOverlay;
+    private FrameLayout splashOverlay;
     private LinearLayout errorOverlay;
 
     private ValueCallback<Uri[]> filePathCallback;
@@ -51,7 +56,9 @@ public class LauncherActivity extends Activity {
     private String pendingGeoOrigin;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final Runnable splashFallback = this::hideSplash;
+    private final Runnable splashFallback = this::dismissSplashNow;
+    private final Runnable delayedSplashHide = this::dismissSplashNow;
+    private long splashShownAtMs = 0L;
     private boolean splashDismissed = false;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -87,6 +94,7 @@ public class LauncherActivity extends Activity {
         topProgressBar.setVisibility(View.GONE);
 
         splashOverlay = buildSplashOverlay();
+        splashShownAtMs = System.currentTimeMillis();
         errorOverlay = buildErrorOverlay();
 
         root.addView(webView);
@@ -109,37 +117,85 @@ public class LauncherActivity extends Activity {
         loadFromIntent(intent, false);
     }
 
-    private LinearLayout buildSplashOverlay() {
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setGravity(Gravity.CENTER);
-        layout.setBackgroundColor(Color.WHITE);
-        layout.setLayoutParams(new FrameLayout.LayoutParams(
+    private FrameLayout buildSplashOverlay() {
+        FrameLayout container = new FrameLayout(this);
+        container.setBackgroundColor(Color.WHITE);
+        container.setClickable(true);
+        container.setFocusable(true);
+        container.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.mipmap.ic_launcher);
-        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dp(92), dp(92));
-        logoParams.bottomMargin = dp(16);
-        logo.setLayoutParams(logoParams);
+        ImageView illustration = new ImageView(this);
+        illustration.setImageResource(R.drawable.loading_screen);
+        illustration.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        illustration.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        illustration.setAlpha(0.75f);
+        illustration.setScaleX(1.04f);
+        illustration.setScaleY(1.04f);
+        illustration.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(480)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
+        container.addView(illustration);
 
-        TextView title = new TextView(this);
-        title.setText("DashBite");
-        title.setTextColor(Color.parseColor("#18181B"));
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout pill = new LinearLayout(this);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setPadding(dp(16), dp(9), dp(18), dp(9));
+
+        GradientDrawable pillBg = new GradientDrawable();
+        pillBg.setColor(Color.parseColor("#F2FFFFFF"));
+        pillBg.setCornerRadius(dp(99));
+        pillBg.setStroke(dp(1), Color.parseColor("#FFE4D6"));
+        pill.setBackground(pillBg);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            pill.setElevation(dp(6));
+        }
 
         ProgressBar spinner = new ProgressBar(this);
-        LinearLayout.LayoutParams spinParams = new LinearLayout.LayoutParams(dp(28), dp(28));
-        spinParams.topMargin = dp(18);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            spinner.setIndeterminateTintList(ColorStateList.valueOf(Color.parseColor("#EA580C")));
+        }
+        LinearLayout.LayoutParams spinParams = new LinearLayout.LayoutParams(dp(18), dp(18));
+        spinParams.rightMargin = dp(10);
         spinner.setLayoutParams(spinParams);
 
-        layout.addView(logo);
-        layout.addView(title);
-        layout.addView(spinner);
-        return layout;
+        TextView label = new TextView(this);
+        label.setText("Loading DashBite...");
+        label.setTextColor(Color.parseColor("#18181B"));
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+
+        pill.addView(spinner);
+        pill.addView(label);
+
+        FrameLayout.LayoutParams pillParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        pillParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        pillParams.bottomMargin = dp(38);
+        pill.setLayoutParams(pillParams);
+        pill.setAlpha(0f);
+        pill.setTranslationY(dp(10));
+        pill.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(120)
+                .setDuration(360)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
+
+        container.addView(pill);
+        return container;
     }
 
     private LinearLayout buildErrorOverlay() {
@@ -260,7 +316,7 @@ public class LauncherActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request != null && request.isForMainFrame()) {
                     topProgressBar.setVisibility(View.GONE);
-                    hideSplash();
+                    dismissSplashNow();
                     errorOverlay.setVisibility(View.VISIBLE);
                 }
             }
@@ -396,12 +452,24 @@ public class LauncherActivity extends Activity {
 
     private void hideSplash() {
         if (splashDismissed) return;
+        long elapsed = System.currentTimeMillis() - splashShownAtMs;
+        if (elapsed < MIN_SPLASH_MS) {
+            mainHandler.removeCallbacks(delayedSplashHide);
+            mainHandler.postDelayed(delayedSplashHide, MIN_SPLASH_MS - elapsed);
+            return;
+        }
+        dismissSplashNow();
+    }
+
+    private void dismissSplashNow() {
+        if (splashDismissed) return;
         splashDismissed = true;
         mainHandler.removeCallbacks(splashFallback);
+        mainHandler.removeCallbacks(delayedSplashHide);
         if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
             splashOverlay.animate()
                     .alpha(0f)
-                    .setDuration(220)
+                    .setDuration(260)
                     .withEndAction(() -> splashOverlay.setVisibility(View.GONE))
                     .start();
         }
@@ -451,6 +519,7 @@ public class LauncherActivity extends Activity {
     @Override
     protected void onDestroy() {
         mainHandler.removeCallbacks(splashFallback);
+        mainHandler.removeCallbacks(delayedSplashHide);
         if (webView != null) {
             webView.destroy();
         }
