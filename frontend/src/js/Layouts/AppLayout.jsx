@@ -478,9 +478,10 @@ export default function AppLayout({ title, children }) {
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-800/70 hover:bg-orange-100 dark:hover:bg-orange-950/70 transition"
                                     >
                                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M4 16v2a2 2 0 002 2h2m8 0h2a2 2 0 002-2v-2" />
+                                            <circle cx="12" cy="12" r="3" />
                                         </svg>
-                                        Nearby Map
+                                        Scan Nearby
                                     </button>
                                 </div>
                             )}
@@ -699,9 +700,10 @@ export default function AppLayout({ title, children }) {
                                     className="inline-flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-orange-50 text-orange-600 border border-orange-200 hover:bg-orange-100 transition"
                                 >
                                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M4 16v2a2 2 0 002 2h2m8 0h2a2 2 0 002-2v-2" />
+                                        <circle cx="12" cy="12" r="3" />
                                     </svg>
-                                    <span className="hidden sm:inline">Nearby</span>
+                                    <span className="hidden sm:inline">Scan</span>
                                 </button>
                                 <Link
                                     href="/restaurants"
@@ -746,24 +748,25 @@ export default function AppLayout({ title, children }) {
                 {children}
             </main>
 
-            {/* FLOATING MAP SCAN BUTTON SUNKEN HALFWAY INTO TOP OF CENTER ORDERS NAV — CUSTOMER MOBILE */}
+            {/* FLOATING SCAN BUBBLE TUCKED BEHIND TOP OF MOBILE NAVBAR SO ORDERS STAYS UNOBSTRUCTED */}
             {user?.role === 'customer' && (
                 <button
                     type="button"
                     onClick={() => setRadarOpen(true)}
                     aria-label="Scan Nearby Stores"
                     title="Scan Nearby Stores"
-                    className="md:hidden fixed bottom-[36px] left-1/2 -translate-x-1/2 z-[45] flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-[0_8px_22px_rgba(234,88,12,0.42)] border-[3px] border-white dark:border-dark-800 hover:scale-105 active:scale-95 transition"
+                    className="md:hidden fixed bottom-[32px] left-1/2 -translate-x-1/2 z-30 flex items-start justify-center pt-2 w-16 h-16 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-[0_-4px_18px_rgba(234,88,12,0.35)] border-[3px] border-white dark:border-dark-800 hover:scale-105 active:scale-95 transition"
                 >
-                    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.3}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M4 16v2a2 2 0 002 2h2m8 0h2a2 2 0 002-2v-2" />
+                        <circle cx="12" cy="12" r="3" />
                     </svg>
                 </button>
             )}
 
             {/* MOBILE BOTTOM NAVIGATION — CUSTOMER */}
             {user?.role === 'customer' && (
-                <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-dark-800/95 dark:backdrop-blur-md border-t border-gray-200 dark:border-dark-700 z-40 transition-colors">
+                <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-dark-800 border-t border-gray-200 dark:border-dark-700 z-40 transition-colors">
                     <div className="flex justify-around items-center h-16">
                         <Link href="/restaurants" className={mobileLinkCls(isActive('/restaurants'))}>
                             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -777,15 +780,8 @@ export default function AppLayout({ title, children }) {
                             </svg>
                             <span className="text-[10px] mt-0.5 font-medium">Favorites</span>
                         </Link>
-                        <Link
-                            href="/orders"
-                            className={`flex flex-col items-center justify-end flex-1 py-1.5 relative transition-colors ${
-                                isActive('/orders')
-                                    ? 'text-orange-600 dark:text-orange-400'
-                                    : 'text-gray-500 dark:text-neutral-400 hover:text-gray-700 dark:hover:text-neutral-200'
-                            }`}
-                        >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <Link href="/orders" className={mobileLinkCls(isActive('/orders'))}>
+                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                             </svg>
                             <span className="text-[10px] mt-0.5 font-medium">Orders</span>

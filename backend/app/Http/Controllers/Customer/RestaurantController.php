@@ -204,6 +204,7 @@ public function randomMenuItems()
                     'profile_image_url' => $r->profile_image_url,
                     'latitude' => $rLat,
                     'longitude' => $rLng,
+                    '_raw_distance' => $distanceKm,
                     'distance_km' => round($distanceKm, 2),
                     'eta_min' => $etaMin,
                     'rating_avg' => round((float) $r->rating_avg, 1),
@@ -213,8 +214,12 @@ public function randomMenuItems()
                     'url' => route('customer.restaurants.show', $r),
                 ];
             })
-            ->filter(fn ($s) => $s['distance_km'] <= $radiusKm)
-            ->sortBy('distance_km')
+            ->filter(fn ($s) => $s['_raw_distance'] <= $radiusKm)
+            ->sortBy('_raw_distance')
+            ->map(function ($s) {
+                unset($s['_raw_distance']);
+                return $s;
+            })
             ->values();
 
         return response()->json([
