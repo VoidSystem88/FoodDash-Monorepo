@@ -140,15 +140,34 @@
 @keyframes radarPinPop {
     0% {
         opacity: 0;
-        transform: scale(0.25) translateY(10px);
+        transform: scale(0.15) translateY(10px);
     }
-    65% {
+    45% {
         opacity: 1;
-        transform: scale(1.12) translateY(-2px);
+        transform: scale(1.22, 0.9) translateY(-4px);
+    }
+    68% {
+        opacity: 1;
+        transform: scale(0.93, 1.09) translateY(1px);
+    }
+    85% {
+        opacity: 1;
+        transform: scale(1.04, 0.98) translateY(-1px);
     }
     100% {
         opacity: 1;
-        transform: scale(1) translateY(0);
+        transform: scale(1, 1) translateY(0);
+    }
+}
+
+@keyframes radarBubbleRipple {
+    0% {
+        transform: scale(0.45);
+        opacity: 0.85;
+    }
+    100% {
+        transform: scale(2.15);
+        opacity: 0;
     }
 }
 
@@ -165,7 +184,11 @@
 }
 
 .animate-radar-pin-pop {
-    animation: radarPinPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: radarPinPop 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-radar-bubble-ripple {
+    animation: radarBubbleRipple 0.78s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -181,7 +204,8 @@
     .animate-radar-sweep,
     .animate-radar-ring,
     .animate-radar-ring-delayed,
-    .animate-radar-pin-pop {
+    .animate-radar-pin-pop,
+    .animate-radar-bubble-ripple {
         animation: none !important;
     }
 }
