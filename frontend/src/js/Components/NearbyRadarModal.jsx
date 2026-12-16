@@ -662,56 +662,70 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
                         </div>
                     )}
 
-                    {/* CIRCULAR RADAR MAP */}
+                    {/* MAP VIEW: CLEAN CIRCLE WHILE SCANNING -> FULL SQUARE IN POST-SCAN PANEL */}
                     <div
-                        className={`relative isolate aspect-square rounded-full overflow-hidden ${
+                        className={`relative aspect-square ${
                             isResultsReady
-                                ? 'w-64 sm:w-72 mx-auto border-2 border-orange-500/45 dark:border-orange-500/35 bg-slate-100 dark:bg-dark-900 shadow-lg'
-                                : 'w-[min(86vw,350px)] border-[3px] border-orange-500/85 bg-slate-900 shadow-[0_0_55px_rgba(249,115,22,0.42)]'
+                                ? 'w-full rounded-2xl border border-gray-200 dark:border-dark-700 bg-slate-100 dark:bg-dark-900 shadow-inner overflow-hidden'
+                                : 'w-[min(86vw,340px)] rounded-full p-[3px] bg-gradient-to-br from-orange-400 via-orange-500 to-orange-600 shadow-[0_0_48px_rgba(249,115,22,0.4)]'
                         }`}
                     >
-                        <div ref={zoomLayerRef} className="absolute inset-0 z-0 will-change-transform origin-center">
-                            <div ref={mapContainerRef} className="w-full h-full" />
-                        </div>
-
-                        {/* SUBTLE RADAR GRID RINGS */}
-                        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-full">
-                            <div className="w-[82%] h-[82%] rounded-full border border-orange-500/25" />
-                            <div className="absolute w-[54%] h-[54%] rounded-full border border-dashed border-orange-500/25" />
-                            <div className="absolute w-[26%] h-[26%] rounded-full border border-orange-500/30" />
-                            <div className="absolute inset-x-0 top-1/2 h-px bg-orange-500/15" />
-                            <div className="absolute inset-y-0 left-1/2 w-px bg-orange-500/15" />
-                        </div>
-
-                        {/* ACTIVE SCANNING RADAR SWEEP & EXPANDING RINGS */}
-                        {scanPhase === 'scanning' && (
-                            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden rounded-full">
-                                <div className="w-[88%] h-[88%] rounded-full border-2 border-orange-500/75 animate-radar-ring" />
-                                <div className="absolute w-[88%] h-[88%] rounded-full border-2 border-orange-400/55 animate-radar-ring-delayed" />
-                                <div
-                                    className="absolute w-[128%] h-[128%] rounded-full animate-radar-sweep"
-                                    style={{
-                                        background:
-                                            'conic-gradient(from 0deg, rgba(249,115,22,0.4) 0deg, rgba(249,115,22,0.12) 60deg, transparent 92deg)',
-                                    }}
-                                />
+                        <div
+                            className={`relative isolate w-full h-full overflow-hidden ${
+                                isResultsReady ? 'rounded-2xl' : 'rounded-full bg-slate-900'
+                            }`}
+                            style={
+                                isResultsReady
+                                    ? undefined
+                                    : {
+                                          clipPath: 'circle(50% at 50% 50%)',
+                                          WebkitClipPath: 'circle(50% at 50% 50%)',
+                                      }
+                            }
+                        >
+                            <div ref={zoomLayerRef} className="absolute inset-0 z-0 will-change-transform origin-center">
+                                <div ref={mapContainerRef} className="w-full h-full" />
                             </div>
-                        )}
 
-                        {/* IN-CIRCLE SCAN STATUS & COUNTER WHILE SCANNING */}
-                        {scanPhase === 'scanning' && (
-                            <>
-                                <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-slate-900/85 text-white px-3 py-1 rounded-full text-[11px] font-semibold shadow-lg flex items-center gap-1.5 whitespace-nowrap">
-                                    <span className="w-2 h-2 rounded-full bg-orange-400 animate-ping" />
-                                    {gpsStatus === 'locating'
-                                        ? 'Finding your location...'
-                                        : `Scanning ${radiusKm} km...`}
+                            {/* SUBTLE RADAR GRID RINGS */}
+                            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+                                <div className="w-[82%] h-[82%] rounded-full border border-orange-500/25" />
+                                <div className="absolute w-[54%] h-[54%] rounded-full border border-dashed border-orange-500/25" />
+                                <div className="absolute w-[26%] h-[26%] rounded-full border border-orange-500/30" />
+                                <div className="absolute inset-x-0 top-1/2 h-px bg-orange-500/15" />
+                                <div className="absolute inset-y-0 left-1/2 w-px bg-orange-500/15" />
+                            </div>
+
+                            {/* ACTIVE SCANNING RADAR SWEEP & EXPANDING RINGS */}
+                            {scanPhase === 'scanning' && (
+                                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden">
+                                    <div className="w-[88%] h-[88%] rounded-full border-2 border-orange-500/75 animate-radar-ring" />
+                                    <div className="absolute w-[88%] h-[88%] rounded-full border-2 border-orange-400/55 animate-radar-ring-delayed" />
+                                    <div
+                                        className="absolute inset-0 rounded-full animate-radar-sweep"
+                                        style={{
+                                            background:
+                                                'conic-gradient(from 0deg, rgba(249,115,22,0.42) 0deg, rgba(249,115,22,0.12) 60deg, transparent 92deg)',
+                                        }}
+                                    />
                                 </div>
-                                <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-orange-600/95 text-white px-3 py-1 rounded-full text-[11px] font-bold tabular-nums shadow-lg whitespace-nowrap">
-                                    {revealedCount} {revealedCount === 1 ? 'store' : 'stores'} found
-                                </div>
-                            </>
-                        )}
+                            )}
+
+                            {/* IN-CIRCLE SCAN STATUS & COUNTER WHILE SCANNING */}
+                            {scanPhase === 'scanning' && (
+                                <>
+                                    <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-slate-900/85 text-white px-3 py-1 rounded-full text-[11px] font-semibold shadow-lg flex items-center gap-1.5 whitespace-nowrap">
+                                        <span className="w-2 h-2 rounded-full bg-orange-400 animate-ping" />
+                                        {gpsStatus === 'locating'
+                                            ? 'Finding your location...'
+                                            : `Scanning ${radiusKm} km...`}
+                                    </div>
+                                    <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-orange-600/95 text-white px-3 py-1 rounded-full text-[11px] font-bold tabular-nums shadow-lg whitespace-nowrap">
+                                        {revealedCount} {revealedCount === 1 ? 'store' : 'stores'} found
+                                    </div>
+                                </>
+                            )}
+                        </div>
                     </div>
 
                     {/* POST-SCAN PANELS */}
