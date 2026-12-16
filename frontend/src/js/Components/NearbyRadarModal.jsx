@@ -8,8 +8,7 @@ const FALLBACK_ZOOM = {
     5: 12.0,
     10: 11.0,
 };
-const SCAN_START_ZOOM = 16;
-const ZOOM_OUT_STEPS = 6;
+const SCAN_START_ZOOM = 15.75;
 
 function escapeHtml(str) {
     return String(str ?? '')
@@ -71,7 +70,6 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
     const defaultLng = Number(branding.townCenterLng) || 124.6472;
 
     const [radiusKm, setRadiusKm] = useState(5);
-    const [center, setCenter] = useState({ lat: defaultLat, lng: defaultLng });
     const [gpsStatus, setGpsStatus] = useState('locating'); // locating | gps | fallback
     const [scanPhase, setScanPhase] = useState('scanning'); // scanning | done | error
     const [errorMsg, setErrorMsg] = useState('');
@@ -86,6 +84,10 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
     const storeMarkersRef = useRef({});
     const displayCoordsRef = useRef({});
     const timersRef = useRef([]);
+    const rafRef = useRef(null);
+    const activeCenterRef = useRef({ lat: defaultLat, lng: defaultLng });
+    const cachedGpsRef = useRef(null);
+    const targetZoomRef = useRef(12.0);
     const onCloseRef = useRef(onClose);
     const radiusKmRef = useRef(radiusKm);
     const scanRunIdRef = useRef(0);
@@ -98,10 +100,18 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
         radiusKmRef.current = radiusKm;
     }, [radiusKm]);
 
+    const cancelZoomAnim = useCallback(() => {
+        if (rafRef.current !== null) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+        }
+    }, []);
+
     const clearRevealTimers = useCallback(() => {
+        cancelZoomAnim();
         timersRef.current.forEach((id) => clearTimeout(id));
         timersRef.current = [];
-    }, []);
+    }, [cancelZoomAnim]);
 
     const clearStoreMarkers = useCallback(() => {
         Object.values(storeMarkersRef.current).forEach((m) => {
@@ -115,98 +125,126 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
         displayCoordsRef.current = {};
     }, []);
 
-    const resolveUserLocation = useCallback(() => {
-        if (typeof navigator === 'undefined' || !navigator.geolocation) {
-            setGpsStatus('fallback');
-            return Promise.resolve({ lat: defaultLat, lng: defaultLng, source: 'fallback' });
-        }
+    const resolveUserLocation = useCallback(
+        (forceFresh = false) => {
+            if (!forceFresh && cachedGpsRef.current) {
+                const cached = cachedGpsRef.current;
+                activeCenterRef.current = cached;
+                setGpsStatus('gps');
+                return Promise.resolve({ ...cached, source: 'gps' });
+            }
 
-        setGpsStatus('locating');
-        return new Promise((resolve) => {
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    const lat = pos.coords.latitude;
-                    const lng = pos.coords.longitude;
-                    setCenter({ lat, lng });
+            if (typeof navigator === 'undefined' || !navigator.geolocation) {
+                const fb = { lat: defaultLat, lng: defaultLng };
+                activeCenterRef.current = fb;
+                setGpsStatus('fallback');
+                return Promise.resolve({ ...fb, source: 'fallback' });
+            }
+
+            setGpsStatus('locating');
+
+            const getPos = (options) =>
+                new Promise((resolve, reject) => {
+                    navigator.geolocation.getCurrentPosition(resolve, reject, options);
+                });
+
+            return getPos({ enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 })
+                .catch(() => getPos({ enableHighAccuracy: false, timeout: 4000, maximumAge: 120000 }))
+                .then((pos) => {
+                    const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    cachedGpsRef.current = coords;
+                    activeCenterRef.current = coords;
                     setGpsStatus('gps');
-                    resolve({ lat, lng, source: 'gps' });
-                },
-                () => {
-                    setCenter({ lat: defaultLat, lng: defaultLng });
+                    return { ...coords, source: 'gps' };
+                })
+                .catch(() => {
+                    const fb = { lat: defaultLat, lng: defaultLng };
+                    activeCenterRef.current = fb;
                     setGpsStatus('fallback');
-                    resolve({ lat: defaultLat, lng: defaultLng, source: 'fallback' });
-                },
-                { enableHighAccuracy: true, timeout: 2200, maximumAge: 60000 }
-            );
+                    return { ...fb, source: 'fallback' };
+                });
+        },
+        [defaultLat, defaultLng]
+    );
+
+    const setMapInteractionLocked = useCallback((map, locked) => {
+        if (!map) return;
+        const handlers = [map.dragging, map.touchZoom, map.doubleClickZoom, map.scrollWheelZoom, map.boxZoom];
+        handlers.forEach((h) => {
+            if (!h) return;
+            if (locked) h.disable();
+            else h.enable();
         });
-    }, [defaultLat, defaultLng]);
-
-    const ensureMap = useCallback((lat, lng, zoom, radKm) => {
-        if (!mapContainerRef.current || typeof window === 'undefined' || !window.L) {
-            return null;
-        }
-        const L = window.L;
-
-        if (!mapRef.current) {
-            const map = L.map(mapContainerRef.current, {
-                center: [lat, lng],
-                zoom,
-                zoomSnap: 0.25,
-                zoomDelta: 0.5,
-                fadeAnimation: true,
-                zoomAnimation: true,
-                zoomControl: false,
-                attributionControl: false,
-            });
-
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-            }).addTo(map);
-
-            const userIcon = L.divIcon({
-                className: '',
-                html: `<div style="position:relative;width:20px;height:20px;display:flex;align-items:center;justify-content:center;">
-                    <span style="position:absolute;inset:0;border-radius:9999px;background:rgba(249,115,22,0.35);"></span>
-                    <span style="width:12px;height:12px;border-radius:9999px;background:#ea580c;border:2.5px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.35);"></span>
-                </div>`,
-                iconSize: [20, 20],
-                iconAnchor: [10, 10],
-            });
-
-            userMarkerRef.current = L.marker([lat, lng], {
-                icon: userIcon,
-                zIndexOffset: 500,
-            }).addTo(map);
-
-            radiusCircleRef.current = L.circle([lat, lng], {
-                radius: radKm * 1000,
-                color: '#f97316',
-                weight: 1.75,
-                opacity: 0.55,
-                fillColor: '#f97316',
-                fillOpacity: 0.06,
-            }).addTo(map);
-
-            mapRef.current = map;
-            setTimeout(() => {
-                try {
-                    map.invalidateSize();
-                } catch {
-                    // ignore
-                }
-            }, 60);
-        } else {
-            if (userMarkerRef.current) {
-                userMarkerRef.current.setLatLng([lat, lng]);
-            }
-            if (radiusCircleRef.current) {
-                radiusCircleRef.current.setLatLng([lat, lng]);
-                radiusCircleRef.current.setRadius(radKm * 1000);
-            }
-        }
-
-        return mapRef.current;
     }, []);
+
+    const ensureMap = useCallback(
+        (lat, lng, zoom, radKm) => {
+            if (!mapContainerRef.current || typeof window === 'undefined' || !window.L) {
+                return null;
+            }
+            const L = window.L;
+
+            if (!mapRef.current) {
+                const map = L.map(mapContainerRef.current, {
+                    center: [lat, lng],
+                    zoom,
+                    zoomSnap: 0,
+                    zoomDelta: 0.25,
+                    fadeAnimation: true,
+                    zoomAnimation: false,
+                    zoomControl: false,
+                    attributionControl: false,
+                });
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    keepBuffer: 6,
+                    updateWhenZooming: true,
+                    updateWhenIdle: false,
+                }).addTo(map);
+
+                const userIcon = L.divIcon({
+                    className: '',
+                    html: `<div style="position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center;">
+                        <span style="position:absolute;inset:0;border-radius:9999px;background:rgba(249,115,22,0.35);"></span>
+                        <span style="width:12px;height:12px;border-radius:9999px;background:#ea580c;border:2.5px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></span>
+                    </div>`,
+                    iconSize: [22, 22],
+                    iconAnchor: [11, 11],
+                });
+
+                userMarkerRef.current = L.marker([lat, lng], {
+                    icon: userIcon,
+                    zIndexOffset: 600,
+                    interactive: false,
+                }).addTo(map);
+
+                radiusCircleRef.current = L.circle([lat, lng], {
+                    radius: radKm * 1000,
+                    color: '#f97316',
+                    weight: 1.75,
+                    opacity: 0.6,
+                    fillColor: '#f97316',
+                    fillOpacity: 0.06,
+                }).addTo(map);
+
+                mapRef.current = map;
+            } else {
+                if (userMarkerRef.current) {
+                    userMarkerRef.current.setLatLng([lat, lng]);
+                }
+                if (radiusCircleRef.current) {
+                    radiusCircleRef.current.setLatLng([lat, lng]);
+                    radiusCircleRef.current.setRadius(radKm * 1000);
+                }
+            }
+
+            mapRef.current.invalidateSize({ pan: false, animate: false });
+            mapRef.current.setView([lat, lng], zoom, { animate: false });
+            return mapRef.current;
+        },
+        []
+    );
 
     const buildStoreIcon = useCallback((store, isSelected, animatePop) => {
         const L = window.L;
@@ -272,8 +310,26 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
         });
     }, [selectedId, stores, revealedCount, addStoreMarker]);
 
+    // Keep map centered strictly on activeCenter whenever the circle resizes
+    useEffect(() => {
+        if (!isOpen || !mapContainerRef.current || typeof ResizeObserver === 'undefined') return undefined;
+
+        const observer = new ResizeObserver(() => {
+            const map = mapRef.current;
+            if (!map) return;
+            map.invalidateSize({ pan: false, animate: false });
+            if (scanPhase !== 'done') {
+                const c = activeCenterRef.current;
+                map.setView([c.lat, c.lng], map.getZoom(), { animate: false });
+            }
+        });
+
+        observer.observe(mapContainerRef.current);
+        return () => observer.disconnect();
+    }, [isOpen, scanPhase]);
+
     const startScan = useCallback(
-        async (overrideRadius = radiusKmRef.current, forceRetryGps = false) => {
+        async (overrideRadius = radiusKmRef.current, forceFreshGps = false) => {
             const runId = ++scanRunIdRef.current;
             clearRevealTimers();
             clearStoreMarkers();
@@ -283,21 +339,14 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
             setSelectedId(null);
             setScanPhase('scanning');
 
-            // Immediately initialize zoomed-in circular map so radar sweep appears right away
-            const initialMap = ensureMap(center.lat, center.lng, SCAN_START_ZOOM, overrideRadius);
-            if (initialMap) {
-                initialMap.setView([center.lat, center.lng], SCAN_START_ZOOM, { animate: false });
-            }
-
-            const activeCenter = forceRetryGps
-                ? await resolveUserLocation()
-                : await resolveUserLocation();
+            // Resolve GPS/fallback location BEFORE fixing map view so center never jumps or drifts
+            const activeCenter = await resolveUserLocation(forceFreshGps);
             if (runId !== scanRunIdRef.current) return;
 
+            activeCenterRef.current = { lat: activeCenter.lat, lng: activeCenter.lng };
+
             const map = ensureMap(activeCenter.lat, activeCenter.lng, SCAN_START_ZOOM, overrideRadius);
-            if (map) {
-                map.setView([activeCenter.lat, activeCenter.lng], SCAN_START_ZOOM, { animate: false });
-            }
+            setMapInteractionLocked(map, true);
 
             try {
                 const url = `/nearby-restaurants?lat=${encodeURIComponent(activeCenter.lat)}&lng=${encodeURIComponent(activeCenter.lng)}&radius_km=${encodeURIComponent(overrideRadius)}`;
@@ -306,21 +355,20 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
                 const data = await res.json();
                 if (runId !== scanRunIdRef.current) return;
 
-                // Strictly exclude anything outside selected radius
                 const rawList = Array.isArray(data.stores) ? data.stores : [];
                 const found = rawList.filter((s) => Number(s.distance_km) <= overrideRadius);
 
                 displayCoordsRef.current = spreadDuplicateCoords(found);
                 setStores(found);
 
-                // Keep user centered at circle center; zoom out strictly to fit the radius circle
                 let targetZoom = FALLBACK_ZOOM[overrideRadius] || 12.0;
                 if (map && radiusCircleRef.current) {
                     try {
+                        map.invalidateSize({ pan: false, animate: false });
                         const circleZoom = map.getBoundsZoom(
                             radiusCircleRef.current.getBounds(),
                             false,
-                            [18, 18]
+                            [16, 16]
                         );
                         if (Number.isFinite(circleZoom)) {
                             targetZoom = Math.max(10.5, Math.min(14.75, circleZoom));
@@ -329,39 +377,47 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
                         // keep fallback zoom
                     }
                 }
+                targetZoomRef.current = targetZoom;
 
-                const totalDurationMs =
+                const zoomDurationMs =
                     found.length > 0
-                        ? Math.min(3600, Math.max(2400, 1400 + found.length * 380))
-                        : 2000;
+                        ? Math.min(3400, Math.max(2400, 1600 + found.length * 320))
+                        : 2100;
 
-                for (let step = 1; step <= ZOOM_OUT_STEPS; step += 1) {
-                    const progress = step / ZOOM_OUT_STEPS;
-                    const stepZoom = Number(
-                        (SCAN_START_ZOOM - (SCAN_START_ZOOM - targetZoom) * progress).toFixed(2)
-                    );
-                    const stepAtMs = Math.round((totalDurationMs - 200) * progress);
+                // Continuous 60fps smooth zoom-out locked strictly to user's coordinates
+                const animStart = performance.now();
+                const tickZoom = (now) => {
+                    if (runId !== scanRunIdRef.current || !mapRef.current) return;
+                    const progress = Math.min(1, (now - animStart) / zoomDurationMs);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const z = SCAN_START_ZOOM + (targetZoom - SCAN_START_ZOOM) * eased;
 
-                    const zTimer = setTimeout(() => {
-                        if (runId !== scanRunIdRef.current || !mapRef.current) return;
-                        mapRef.current.setView([activeCenter.lat, activeCenter.lng], stepZoom, {
-                            animate: true,
-                        });
-                    }, stepAtMs);
-                    timersRef.current.push(zTimer);
-                }
+                    mapRef.current.setView([activeCenter.lat, activeCenter.lng], z, {
+                        animate: false,
+                    });
+
+                    if (progress < 1) {
+                        rafRef.current = requestAnimationFrame(tickZoom);
+                    } else {
+                        rafRef.current = null;
+                    }
+                };
+                rafRef.current = requestAnimationFrame(tickZoom);
 
                 if (found.length === 0) {
                     const doneTimer = setTimeout(() => {
                         if (runId !== scanRunIdRef.current) return;
+                        cancelZoomAnim();
+                        setMapInteractionLocked(mapRef.current, false);
                         setScanPhase('done');
-                    }, totalDurationMs + 120);
+                    }, zoomDurationMs + 100);
                     timersRef.current.push(doneTimer);
                     return;
                 }
 
-                const firstPinAtMs = 420;
-                const spanMs = Math.max(400, totalDurationMs - 160 - firstPinAtMs);
+                // Stagger pin pop-ups smoothly alongside the continuous zoom-out
+                const firstPinAtMs = 380;
+                const spanMs = Math.max(400, zoomDurationMs - 140 - firstPinAtMs);
 
                 found.forEach((store, idx) => {
                     const pinAtMs =
@@ -383,24 +439,36 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
 
                 const finishTimer = setTimeout(() => {
                     if (runId !== scanRunIdRef.current) return;
+                    cancelZoomAnim();
                     if (mapRef.current) {
                         mapRef.current.setView([activeCenter.lat, activeCenter.lng], targetZoom, {
-                            animate: true,
+                            animate: false,
                         });
+                        setMapInteractionLocked(mapRef.current, false);
                     }
                     setScanPhase('done');
-                }, totalDurationMs + 140);
+                }, zoomDurationMs + 120);
                 timersRef.current.push(finishTimer);
             } catch {
                 if (runId !== scanRunIdRef.current) return;
+                cancelZoomAnim();
+                setMapInteractionLocked(mapRef.current, false);
                 setErrorMsg('Unable to scan nearby stores right now.');
                 setScanPhase('error');
             }
         },
-        [addStoreMarker, center.lat, center.lng, clearRevealTimers, clearStoreMarkers, ensureMap, resolveUserLocation]
+        [
+            addStoreMarker,
+            cancelZoomAnim,
+            clearRevealTimers,
+            clearStoreMarkers,
+            ensureMap,
+            resolveUserLocation,
+            setMapInteractionLocked,
+        ]
     );
 
-    // Trigger immediate auto-scan the moment modal opens
+    // Auto-start scan the moment modal opens
     useEffect(() => {
         if (!isOpen) return undefined;
 
@@ -410,8 +478,8 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
         window.addEventListener('keydown', onKeyDown);
 
         const kickTimer = setTimeout(() => {
-            startScan(radiusKmRef.current);
-        }, 30);
+            startScan(radiusKmRef.current, false);
+        }, 20);
 
         return () => {
             clearTimeout(kickTimer);
@@ -433,42 +501,34 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen]);
 
-    // Resize Leaflet cleanly when panel pops up after scanning finishes
+    // Refit radius zoom cleanly after post-scan circle resize without drifting center
     useEffect(() => {
-        if (!isOpen || scanPhase === 'scanning' || !mapRef.current) return;
+        if (!isOpen || scanPhase !== 'done' || !mapRef.current || !radiusCircleRef.current) return undefined;
 
-        const t1 = setTimeout(() => {
+        const t = setTimeout(() => {
+            const map = mapRef.current;
+            const circle = radiusCircleRef.current;
+            if (!map || !circle) return;
+            map.invalidateSize({ pan: false, animate: false });
             try {
-                mapRef.current?.invalidateSize();
+                const c = activeCenterRef.current;
+                const z = map.getBoundsZoom(circle.getBounds(), false, [14, 14]);
+                const finalZoom = Number.isFinite(z)
+                    ? Math.max(10.5, Math.min(14.75, z))
+                    : targetZoomRef.current;
+                map.setView([c.lat, c.lng], finalZoom, { animate: false });
             } catch {
                 // ignore
             }
-        }, 80);
-        const t2 = setTimeout(() => {
-            try {
-                if (!mapRef.current || !radiusCircleRef.current) return;
-                mapRef.current.invalidateSize();
-                const z = mapRef.current.getBoundsZoom(radiusCircleRef.current.getBounds(), false, [16, 16]);
-                if (Number.isFinite(z)) {
-                    mapRef.current.setView(radiusCircleRef.current.getLatLng(), Math.max(10.5, Math.min(14.75, z)), {
-                        animate: true,
-                    });
-                }
-            } catch {
-                // ignore
-            }
-        }, 420);
+        }, 40);
 
-        return () => {
-            clearTimeout(t1);
-            clearTimeout(t2);
-        };
+        return () => clearTimeout(t);
     }, [isOpen, scanPhase]);
 
     const handleRadiusSelect = (km) => {
         setRadiusKm(km);
         radiusKmRef.current = km;
-        startScan(km);
+        startScan(km, false);
     };
 
     const visitStore = (url) => {
@@ -498,7 +558,7 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
                         : 'relative flex flex-col items-center justify-center'
                 }
             >
-                {/* HEADER — ONLY POPS UP AFTER SCANNING */}
+                {/* HEADER — POPS UP AFTER SCANNING */}
                 {isResultsReady && (
                     <div className="px-4 py-3.5 sm:px-5 border-b border-gray-100 dark:border-dark-700 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -527,10 +587,10 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
                                         }`}
                                     />
                                     {gpsStatus === 'gps'
-                                        ? 'Live GPS active'
+                                        ? 'Live GPS active · Tap to refresh'
                                         : gpsStatus === 'locating'
-                                            ? 'Detecting location...'
-                                            : 'Using town center · Tap to retry GPS'}
+                                            ? 'Detecting your GPS...'
+                                            : 'GPS unavailable (town center) · Tap to retry'}
                                 </button>
                             </div>
                         </div>
@@ -550,7 +610,7 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
 
                 {/* BODY */}
                 <div className={isResultsReady ? 'p-4 sm:p-5 space-y-3.5 overflow-y-auto' : 'flex flex-col items-center'}>
-                    {/* RADIUS SELECTOR + COUNTER — ONLY AFTER SCANNING */}
+                    {/* RADIUS SELECTOR + COUNTER — AFTER SCANNING */}
                     {isResultsReady && (
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                             <div className="flex items-center gap-1.5">
@@ -586,9 +646,9 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
                         </div>
                     )}
 
-                    {/* CIRCULAR RADAR MAP (ONLY THING VISIBLE DURING SCANNING) */}
+                    {/* CIRCULAR RADAR MAP */}
                     <div
-                        className={`relative isolate aspect-square rounded-full overflow-hidden transition-all duration-300 ${
+                        className={`relative isolate aspect-square rounded-full overflow-hidden ${
                             isResultsReady
                                 ? 'w-64 sm:w-72 mx-auto border-2 border-orange-500/45 dark:border-orange-500/35 bg-slate-100 dark:bg-dark-900 shadow-lg'
                                 : 'w-[min(86vw,350px)] border-[3px] border-orange-500/85 bg-slate-900 shadow-[0_0_55px_rgba(249,115,22,0.42)]'
@@ -622,12 +682,14 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
                             </div>
                         )}
 
-                        {/* MINIMAL IN-CIRCLE SCAN STATUS & COUNTER WHILE SCANNING */}
+                        {/* IN-CIRCLE SCAN STATUS & COUNTER WHILE SCANNING */}
                         {scanPhase === 'scanning' && (
                             <>
                                 <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-slate-900/85 text-white px-3 py-1 rounded-full text-[11px] font-semibold shadow-lg flex items-center gap-1.5 whitespace-nowrap">
                                     <span className="w-2 h-2 rounded-full bg-orange-400 animate-ping" />
-                                    Scanning {radiusKm} km...
+                                    {gpsStatus === 'locating'
+                                        ? 'Finding your location...'
+                                        : `Scanning ${radiusKm} km...`}
                                 </div>
                                 <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-orange-600/95 text-white px-3 py-1 rounded-full text-[11px] font-bold tabular-nums shadow-lg whitespace-nowrap">
                                     {revealedCount} {revealedCount === 1 ? 'store' : 'stores'} found
@@ -727,7 +789,7 @@ export default function NearbyRadarModal({ isOpen, onClose }) {
 
                             <button
                                 type="button"
-                                onClick={() => startScan(radiusKm)}
+                                onClick={() => startScan(radiusKm, true)}
                                 className="w-full py-2.5 rounded-xl bg-gray-900 dark:bg-orange-600 text-white text-sm font-bold hover:bg-gray-800 dark:hover:bg-orange-700 transition flex items-center justify-center gap-2"
                             >
                                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

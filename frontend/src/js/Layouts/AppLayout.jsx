@@ -693,18 +693,6 @@ export default function AppLayout({ title, children }) {
                             </div>
                         ) : (
                             <div className="flex items-center gap-2 flex-shrink-0">
-                                <button
-                                    type="button"
-                                    onClick={() => setRadarOpen(true)}
-                                    aria-label="Scan Nearby Stores"
-                                    className="inline-flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-orange-50 text-orange-600 border border-orange-200 hover:bg-orange-100 transition"
-                                >
-                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M4 16v2a2 2 0 002 2h2m8 0h2a2 2 0 002-2v-2" />
-                                        <circle cx="12" cy="12" r="3" />
-                                    </svg>
-                                    <span className="hidden sm:inline">Scan</span>
-                                </button>
                                 <Link
                                     href="/restaurants"
                                     className={`hidden sm:inline-flex whitespace-nowrap flex-shrink-0 px-3 py-1.5 rounded-md text-sm transition ${
@@ -897,8 +885,8 @@ export default function AppLayout({ title, children }) {
             {/* FLOATING CUSTOMER AI ASSISTANT */}
             {user?.role === 'customer' && <AiBubble />}
 
-            {/* SCAN NEARBY STORES RADAR MODAL */}
-            {(!user || user?.role === 'customer') && (
+            {/* SCAN NEARBY STORES RADAR MODAL (REGISTERED CUSTOMERS ONLY) */}
+            {user?.role === 'customer' && (
                 <NearbyRadarModal isOpen={radarOpen} onClose={handleCloseRadar} />
             )}
         </div>

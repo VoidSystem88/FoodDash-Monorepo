@@ -41,13 +41,14 @@ Route::get('/restaurants/{restaurant}/reviews', [RestaurantReviewController::cla
     ->name('customer.restaurants.reviews');
 Route::get('/random-menu-items', [RestaurantController::class, 'randomMenuItems'])
     ->name('customer.menu.random');
-Route::get('/nearby-restaurants', [RestaurantController::class, 'nearby'])
-    ->name('customer.restaurants.nearby');
 
 // ============================================
 // CUSTOMER ROUTES (Auth Required)
 // ============================================
 Route::middleware(['auth', 'role:customer'])->group(function () {
+    // Nearby Store Scanner
+    Route::get('/nearby-restaurants', [RestaurantController::class, 'nearby'])
+        ->name('customer.restaurants.nearby');
     // Favorites
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('customer.favorites');
     Route::post('/favorites/{restaurant}/toggle', [FavoriteController::class, 'toggle'])->name('customer.favorites.toggle');
