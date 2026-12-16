@@ -152,19 +152,8 @@
     }
 }
 
-@keyframes radarButtonHalo {
-    0% {
-        transform: scale(1);
-        opacity: 0.55;
-    }
-    70%, 100% {
-        transform: scale(1.55);
-        opacity: 0;
-    }
-}
-
 .animate-radar-sweep {
-    animation: radarSweep 1.9s linear infinite;
+    animation: radarSweep 2.1s linear infinite;
 }
 
 .animate-radar-ring {
@@ -177,10 +166,6 @@
 
 .animate-radar-pin-pop {
     animation: radarPinPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-radar-halo {
-    animation: radarButtonHalo 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -196,8 +181,7 @@
     .animate-radar-sweep,
     .animate-radar-ring,
     .animate-radar-ring-delayed,
-    .animate-radar-pin-pop,
-    .animate-radar-halo {
+    .animate-radar-pin-pop {
         animation: none !important;
     }
 }
